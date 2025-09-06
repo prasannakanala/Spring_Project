@@ -1,0 +1,62 @@
+package com.vilt.saraswati.controller;
+
+import java.util.List;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.vilt.saraswati.dto.TournamentRequestDTO;
+import com.vilt.saraswati.dto.TournamentResponseDTO;
+import com.vilt.saraswati.service.TournamentService;
+
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+
+@RestController
+@RequestMapping("/tournaments")
+@RequiredArgsConstructor
+public class TournamentController {
+
+    private final TournamentService tournamentService;
+
+    // PLAYER, ORGANIZER, ADMIN
+    @GetMapping
+    public ResponseEntity<List<TournamentResponseDTO>> getAllTournaments() {
+        return ResponseEntity.ok(tournamentService.getAllTournaments());
+    }
+
+    // PLAYER, ORGANIZER, ADMIN
+    @GetMapping("/{id}")
+    public ResponseEntity<TournamentResponseDTO> getTournamentById(@PathVariable Long id) {
+        return ResponseEntity.ok(tournamentService.getTournamentById(id));
+    }
+
+    // ORGANIZER, ADMIN
+    @PostMapping
+    public ResponseEntity<TournamentResponseDTO> createTournament(@Valid @RequestBody TournamentRequestDTO dto) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(tournamentService.createTournament(dto));
+    }
+
+    // ORGANIZER, ADMIN
+    @PutMapping("/{id}")
+    public ResponseEntity<TournamentResponseDTO> updateTournament(
+            @PathVariable Long id,
+            @Valid @RequestBody TournamentRequestDTO dto) {
+        return ResponseEntity.ok(tournamentService.updateTournament(id, dto));
+    }
+
+    // ORGANIZER, ADMIN
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteTournament(@PathVariable Long id) {
+        tournamentService.deleteTournament(id);
+        return ResponseEntity.noContent().build();
+    }
+}
