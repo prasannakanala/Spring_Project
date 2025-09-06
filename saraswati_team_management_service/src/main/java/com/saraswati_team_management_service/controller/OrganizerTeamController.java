@@ -1,0 +1,59 @@
+package com.saraswati_team_management_service.controller;
+
+import jakarta.validation.Valid;
+
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import com.saraswati_team_management_service.dto.TeamDto;
+import com.saraswati_team_management_service.dto.TeamRegistrationDto;
+import com.saraswati_team_management_service.dto.TeamRegistrationRequest;
+import com.saraswati_team_management_service.dto.TeamRequest;
+import com.saraswati_team_management_service.service.TeamService;
+
+@RestController
+@RequestMapping("/api/organizer/teams")
+public class OrganizerTeamController {
+
+    @Autowired
+    private TeamService teamService;
+
+    // Create new team → uses TeamDto (since you want full details)
+    @PostMapping
+    public TeamDto createTeam(@Valid @RequestBody TeamDto teamDto) {
+        return teamService.createTeam(teamDto);
+    }
+
+    // Update captain only (using TeamRequest)
+    @PutMapping("/{teamId}/captain")
+    public TeamDto changeCaptain(@PathVariable Long teamId,@Valid @RequestBody TeamRequest teamRequest) {
+        return teamService.changeCaptain(teamId, teamRequest.getCaptainId());
+    }
+
+    // Delete a team
+    @DeleteMapping("/{teamId}")
+    public void deleteTeam(@PathVariable Long teamId) {
+        teamService.deleteTeam(teamId);
+    }
+
+    // Add a player to team
+    @PostMapping("/{teamId}")
+    public TeamDto addPlayer(@PathVariable Long teamId, @RequestParam Long playerId) {
+        return teamService.addPlayer(teamId, playerId);
+    }
+
+    // Remove a player from team
+    @DeleteMapping("/{teamId}/{playerId}")
+    public TeamDto removePlayer(@PathVariable Long teamId, @PathVariable Long playerId) {
+        return teamService.removePlayer(teamId, playerId);
+    }
+
+    // Register team for tournament
+    @PostMapping("/{teamId}/tournaments/{tournamentId}/register")
+    public TeamRegistrationDto registerTeam(@PathVariable Long teamId,
+                                            @PathVariable Long tournamentId,
+                                            @RequestBody(required = false) TeamRegistrationRequest request) {
+        return teamService.registerTeam(teamId, tournamentId, request);
+    }
+}
