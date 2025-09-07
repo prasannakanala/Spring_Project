@@ -5,6 +5,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
+import com.vilt.saraswati.client.TeamClient;
 import com.vilt.saraswati.dto.TournamentTeamRequestDTO;
 import com.vilt.saraswati.dto.TournamentTeamResponseDTO;
 import com.vilt.saraswati.exception.TeamAlreadyAssignedException;
@@ -15,6 +16,7 @@ import com.vilt.saraswati.model.TournamentTeamId;
 import com.vilt.saraswati.repository.TournamentRepo;
 import com.vilt.saraswati.repository.TournamentTeamsRepo;
 
+import feign.FeignException;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -23,11 +25,18 @@ public class TournamentTeamServiceImpl implements TournamentTeamService {
 
     private final TournamentTeamsRepo tournamentTeamRepository;
     private final TournamentRepo tournamentRepository;
+    private final TeamClient teamClient;
 
     @Override
     public TournamentTeamResponseDTO addTeamToTournament(TournamentTeamRequestDTO dto) {
         Tournament tournament = tournamentRepository.findById(dto.tournamentId())
                 .orElseThrow(() -> new TournamentNotFoundException(dto.tournamentId()));
+        
+        try {
+            teamClient.getTeamById(dto.teamId());
+        } catch (FeignException.NotFound e) {
+            throw new IllegalArgumentException("Team not found with id: " + dto.teamId());
+        }
 
         TournamentTeamId id = new TournamentTeamId(dto.tournamentId(), dto.teamId());
 
