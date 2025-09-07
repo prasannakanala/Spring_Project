@@ -1,10 +1,12 @@
 package com.vilt.saraswati.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.vilt.saraswati.dto.TeamDto;
 import com.vilt.saraswati.dto.TeamStatsDto;
+import com.vilt.saraswati.dto.TournamentResponseDTO;
 import com.vilt.saraswati.service.TeamService;
 
 import java.util.List;
@@ -16,8 +18,8 @@ public class TeamController {
     @Autowired
     private TeamService teamService;
 
-    // Fetch all teams
-    @GetMapping
+    
+    @GetMapping("/all")
     public List<TeamDto> getAllTeams() {
         return teamService.getAllTeams();
     }

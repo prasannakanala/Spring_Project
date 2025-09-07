@@ -21,14 +21,8 @@ CREATE TABLE Organizer (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE TeamRegistration (
-    reg_id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    team_id BIGINT NOT NULL,
-    tournament_id BIGINT NOT NULL,
-    reg_date DATE NOT NULL,
-    FOREIGN KEY (team_id) REFERENCES Team(team_id)
-   
-);
+ALTER TABLE team 
+MODIFY created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6);
 
 INSERT INTO organizers (created_at, email, name, phone)
 VALUES

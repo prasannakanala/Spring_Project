@@ -7,7 +7,7 @@ import org.springframework.cloud.openfeign.EnableFeignClients;
 
 @SpringBootApplication
 @EnableDiscoveryClient
-@EnableFeignClients(basePackages = "com.saraswati_team_management_service.client ")
+//@EnableFeignClients
 
 public class SaraswatiTeamManagementServiceApplication {
 

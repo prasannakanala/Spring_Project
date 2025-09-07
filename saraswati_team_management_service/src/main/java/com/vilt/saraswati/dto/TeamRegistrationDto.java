@@ -10,4 +10,6 @@ public class TeamRegistrationDto {
     private Long teamId;
     private Long tournamentId;
     private LocalDate regDate;
+    private TournamentTeamResponseDTO tournamentTeamResponse;  // Optional: Include response from Tournament Service
 }
+

@@ -6,33 +6,32 @@ spring:
     name: api-gateway
   cloud:
     gateway:
-      discovery:
-        locator:
-          enabled: true
-          lower-case-service-id: true
-      routes:
-        # Team Service routes
-        - id: team-service-teams
-          uri: lb://team-service
-          predicates:
-            - Path=/api/teams/**
-          filters:
-            - name: CircuitBreaker
-              args:
-                name: teamServiceCB
-                fallbackUri: forward:/fallback/team
+      server:
+        webflux:
+          discovery:
+            locator:
+              enabled: true
+              lower-case-service-id: true
+          routes:
+            - id: team-service-teams
+              uri: lb://team-service
+              predicates:
+                - Path=/api/teams/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: teamServiceCB
+                    fallbackUri: forward:/fallback/team
 
-        - id: team-service-organizer
-          uri: lb://team-service
-          predicates:
-            - Path=/api/organizer/teams/**
-          filters:
-            - name: CircuitBreaker
-              args:
-                name: teamServiceCB
-                fallbackUri: forward:/fallback/team
-
-        
+            - id: team-service-organizer
+              uri: lb://team-service
+              predicates:
+                - Path=/api/organizer/teams/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: teamServiceCB
+                    fallbackUri: forward:/fallback/team
 
 eureka:
   client:
@@ -45,12 +44,6 @@ resilience4j:
   circuitbreaker:
     instances:
       teamServiceCB:
-        failureRateThreshold: 50
-        waitDurationInOpenState: 10s
-        permittedNumberOfCallsInHalfOpenState: 3
-        slidingWindowType: COUNT_BASED
-        slidingWindowSize: 10
-      tournamentServiceCB:
         failureRateThreshold: 50
         waitDurationInOpenState: 10s
         permittedNumberOfCallsInHalfOpenState: 3

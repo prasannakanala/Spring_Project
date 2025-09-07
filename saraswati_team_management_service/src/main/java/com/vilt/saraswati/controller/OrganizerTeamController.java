@@ -2,14 +2,17 @@ package com.vilt.saraswati.controller;
 
 import jakarta.validation.Valid;
 
+import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.vilt.saraswati.dto.TeamDto;
 import com.vilt.saraswati.dto.TeamRegistrationDto;
 import com.vilt.saraswati.dto.TeamRegistrationRequest;
 import com.vilt.saraswati.dto.TeamRequest;
+import com.vilt.saraswati.dto.TournamentResponseDTO;
 import com.vilt.saraswati.service.TeamService;
 
 @RestController
@@ -18,12 +21,14 @@ public class OrganizerTeamController {
 
     @Autowired
     private TeamService teamService;
-
+    
     // Create new team → uses TeamDto (since you want full details)
     @PostMapping
     public TeamDto createTeam(@Valid @RequestBody TeamDto teamDto) {
         return teamService.createTeam(teamDto);
     }
+    
+    
 
     // Update captain only (using TeamRequest)
     @PutMapping("/{teamId}/captain")
@@ -32,10 +37,10 @@ public class OrganizerTeamController {
     }
 
     // Delete a team
-    @DeleteMapping("/{teamId}")
-    public void deleteTeam(@PathVariable Long teamId) {
-        teamService.deleteTeam(teamId);
-    }
+//    @DeleteMapping("/{teamId}")
+//    public void deleteTeam(@PathVariable Long teamId) {
+//        teamService.deleteTeam(teamId);
+//    }
 
     // Add a player to team
     @PostMapping("/{teamId}")
@@ -50,10 +55,10 @@ public class OrganizerTeamController {
     }
 
     // Register team for tournament
-    @PostMapping("/{teamId}/tournaments/{tournamentId}/register")
-    public TeamRegistrationDto registerTeam(@PathVariable Long teamId,
-                                            @PathVariable Long tournamentId,
-                                            @RequestBody(required = false) TeamRegistrationRequest request) {
-        return teamService.registerTeam(teamId, tournamentId, request);
-    }
+//    @PostMapping("/{teamId}/tournaments/{tournamentId}/register")
+//    public TeamRegistrationDto registerTeam(@PathVariable Long teamId,
+//                                            @PathVariable Long tournamentId,
+//                                            @RequestBody(required = false) TeamRegistrationRequest request) {
+//        return teamService.registerTeam(teamId, tournamentId, request);
+//    }
 }
