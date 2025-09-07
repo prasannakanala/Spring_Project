@@ -2,16 +2,16 @@ package com.vilt.saraswati.service;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.vilt.saraswati.client.TournamentFeignClient;
 //import com.vilt.saraswati.client.TournamentFeignClient;
 import com.vilt.saraswati.dto.TeamDto;
-import com.vilt.saraswati.dto.TeamRegistrationDto;
-import com.vilt.saraswati.dto.TeamRegistrationRequest;
+//import com.vilt.saraswati.dto.TeamRegistrationDto;
+//import com.vilt.saraswati.dto.TeamRegistrationRequest;
 import com.vilt.saraswati.dto.TeamRequest;
 import com.vilt.saraswati.dto.TeamStatsDto;
 import com.vilt.saraswati.dto.TournamentResponseDTO;
 import com.vilt.saraswati.entity.Organizer;
 import com.vilt.saraswati.entity.Team;
-//import com.vilt.saraswati.entity.TeamRegistration;
 import com.vilt.saraswati.exception.InvalidOperationException;
 import com.vilt.saraswati.exception.ResourceNotFoundException;
 import com.vilt.saraswati.repository.OrganizerRepository;
@@ -34,23 +34,23 @@ public class TeamServiceImpl implements TeamService {
    // private final TeamRegistrationRepository regRepo;
     private final ObjectMapper mapper = new ObjectMapper();
    
-    //private final TournamentFeignClient tournamentFeignClient;
+    private final TournamentFeignClient tournamentFeignClient;
     public TeamServiceImpl(TeamRepository teamRepo,
-                           OrganizerRepository organizerRepo
+                           OrganizerRepository organizerRepo,
+                           TournamentFeignClient tournamentFeignClient
                            
                            ) {
         this.teamRepo = teamRepo;
         this.organizerRepo = organizerRepo;
+		this.tournamentFeignClient = tournamentFeignClient;
        
 		
 		
     }
     
-   
-
-//    public ResponseEntity<List<TournamentResponseDTO>> getAllTournaments() {
-//        return tournamentFeignClient.getAllTournaments();
-//    }
+    public ResponseEntity<List<TournamentResponseDTO>> getAllTournaments() {
+        return tournamentFeignClient.getAllTournaments();
+    }
 
     // ---------- Reads ----------
     @Override
@@ -121,13 +121,13 @@ public class TeamServiceImpl implements TeamService {
         return toDto(t); // ✅ return TeamDto, not TeamRequest
     }
 
-//    @Override
-//    public void deleteTeam(Long teamId) {
-//        if (regRepo.existsByTeam_TeamId(teamId))
-//            throw new InvalidOperationException("Cannot delete: team registered in tournament(s)");
-//
-//        teamRepo.deleteById(teamId);
-//    }
+//   @Override
+    public void deleteTeam(Long teamId) {
+        Team t = teamRepo.findById(teamId)
+                .orElseThrow(() -> new ResourceNotFoundException("Team with id " + teamId + " not found"));
+        teamRepo.delete(t);
+    }
+
 
     @Override
     public TeamDto addPlayer(Long teamId, Long playerId) {
@@ -174,25 +174,6 @@ public class TeamServiceImpl implements TeamService {
         t.setCaptainName("Captain_" + captainId); // stub
         return toDto(t);
     }
-
-//    @Override
-//    public TeamRegistrationDto registerTeam(Long teamId, Long tournamentId, TeamRegistrationRequest req) {
-//        Team t = findTeam(teamId);
-//
-//        var reg = TeamRegistration.builder()
-//                .team(t)
-//                .tournamentId(tournamentId) // no remote validation
-//                .regDate(req != null && req.getRegDate()!=null ? req.getRegDate() : LocalDate.now())
-//                .build();
-//        reg = regRepo.save(reg);
-//
-//        return TeamRegistrationDto.builder()
-//                .regId(reg.getRegId())
-//                .teamId(t.getTeamId())
-//                .tournamentId(reg.getTournamentId())
-//                .regDate(reg.getRegDate())
-//                .build();
-//    }
 
     // ---------- Helpers ----------
     private Team findTeam(Long id) {

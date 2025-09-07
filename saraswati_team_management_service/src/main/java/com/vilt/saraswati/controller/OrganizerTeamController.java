@@ -9,8 +9,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.vilt.saraswati.dto.TeamDto;
-import com.vilt.saraswati.dto.TeamRegistrationDto;
-import com.vilt.saraswati.dto.TeamRegistrationRequest;
+//import com.vilt.saraswati.dto.TeamRegistrationDto;
+//import com.vilt.saraswati.dto.TeamRegistrationRequest;
 import com.vilt.saraswati.dto.TeamRequest;
 import com.vilt.saraswati.dto.TournamentResponseDTO;
 import com.vilt.saraswati.service.TeamService;
@@ -36,11 +36,13 @@ public class OrganizerTeamController {
         return teamService.changeCaptain(teamId, teamRequest.getCaptainId());
     }
 
-    // Delete a team
-//    @DeleteMapping("/{teamId}")
-//    public void deleteTeam(@PathVariable Long teamId) {
-//        teamService.deleteTeam(teamId);
-//    }
+ // Delete a team
+    @DeleteMapping("/{teamId}")
+    public ResponseEntity<Void> deleteTeam(@PathVariable Long teamId) {
+        teamService.deleteTeam(teamId);
+        return ResponseEntity.noContent().build(); // returns 204 No Content
+    }
+
 
     // Add a player to team
     @PostMapping("/{teamId}")
@@ -54,11 +56,5 @@ public class OrganizerTeamController {
         return teamService.removePlayer(teamId, playerId);
     }
 
-    // Register team for tournament
-//    @PostMapping("/{teamId}/tournaments/{tournamentId}/register")
-//    public TeamRegistrationDto registerTeam(@PathVariable Long teamId,
-//                                            @PathVariable Long tournamentId,
-//                                            @RequestBody(required = false) TeamRegistrationRequest request) {
-//        return teamService.registerTeam(teamId, tournamentId, request);
-//    }
+    
 }

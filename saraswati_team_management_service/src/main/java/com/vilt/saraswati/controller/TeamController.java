@@ -18,7 +18,10 @@ public class TeamController {
     @Autowired
     private TeamService teamService;
 
-    
+    @GetMapping
+    public ResponseEntity<List<TournamentResponseDTO>> getAllTournaments() {
+        return teamService.getAllTournaments();
+    }
     @GetMapping("/all")
     public List<TeamDto> getAllTeams() {
         return teamService.getAllTeams();
