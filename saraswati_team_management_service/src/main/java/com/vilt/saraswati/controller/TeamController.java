@@ -22,13 +22,25 @@ public class TeamController {
     public ResponseEntity<List<TournamentResponseDTO>> getAllTournaments() {
         return teamService.getAllTournaments();
     }
+    
+    @GetMapping("/{id}")
+    public ResponseEntity<TournamentResponseDTO> getTournamentById(@PathVariable Long id) {
+        return teamService.getTournamentById(id);
+    }
+    
+    @GetMapping("/teams/{teamId}/tournaments")
+    public ResponseEntity<List<TournamentResponseDTO>> getTournamentsByTeam(@PathVariable Long teamId){
+    	return teamService.getTournamentsByTeam(teamId);
+    }
+    
+    
     @GetMapping("/all")
     public List<TeamDto> getAllTeams() {
         return teamService.getAllTeams();
     }
 
     // Fetch single team
-    @GetMapping("/{teamId}")
+    @GetMapping("/id/{teamId}")
     public TeamDto getTeamById(@PathVariable Long teamId) {
         return teamService.getTeam(teamId);
     }

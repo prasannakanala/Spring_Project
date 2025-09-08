@@ -28,4 +28,6 @@ public interface TeamService {
 
     //TeamRegistrationDto registerTeam(Long teamId, Long tournamentId, TeamRegistrationRequest req);
 	ResponseEntity<List<TournamentResponseDTO>> getAllTournaments();
+	ResponseEntity<TournamentResponseDTO> getTournamentById(Long id);
+	ResponseEntity<List<TournamentResponseDTO>> getTournamentsByTeam(Long teamId);
 }

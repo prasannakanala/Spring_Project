@@ -2,7 +2,9 @@ package com.vilt.saraswati.service;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.vilt.saraswati.client.PlayerClient;
 import com.vilt.saraswati.client.TournamentFeignClient;
+import com.vilt.saraswati.dto.PlayerDto;
 //import com.vilt.saraswati.client.TournamentFeignClient;
 import com.vilt.saraswati.dto.TeamDto;
 //import com.vilt.saraswati.dto.TeamRegistrationDto;
@@ -17,6 +19,8 @@ import com.vilt.saraswati.exception.ResourceNotFoundException;
 import com.vilt.saraswati.repository.OrganizerRepository;
 //import com.vilt.saraswati.repository.TeamRegistrationRepository;
 import com.vilt.saraswati.repository.TeamRepository;
+
+import feign.FeignException;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -35,14 +39,16 @@ public class TeamServiceImpl implements TeamService {
     private final ObjectMapper mapper = new ObjectMapper();
    
     private final TournamentFeignClient tournamentFeignClient;
+    private final PlayerClient playerClient;
     public TeamServiceImpl(TeamRepository teamRepo,
                            OrganizerRepository organizerRepo,
-                           TournamentFeignClient tournamentFeignClient
-                           
+                           TournamentFeignClient tournamentFeignClient,
+                           PlayerClient playerClient
                            ) {
         this.teamRepo = teamRepo;
         this.organizerRepo = organizerRepo;
 		this.tournamentFeignClient = tournamentFeignClient;
+		this.playerClient = playerClient;;
        
 		
 		
@@ -51,6 +57,13 @@ public class TeamServiceImpl implements TeamService {
     public ResponseEntity<List<TournamentResponseDTO>> getAllTournaments() {
         return tournamentFeignClient.getAllTournaments();
     }
+    public ResponseEntity<TournamentResponseDTO> getTournamentById(Long id) {
+        return tournamentFeignClient.getTournamentById(id);
+    }
+    @Override
+	public ResponseEntity<List<TournamentResponseDTO>> getTournamentsByTeam(Long teamId) {
+		return tournamentFeignClient.getTournamentsByTeam(teamId);
+	}
 
     // ---------- Reads ----------
     @Override
@@ -85,17 +98,33 @@ public class TeamServiceImpl implements TeamService {
         Organizer organizer = organizerRepo.findById(req.getOrganizerId())
                 .orElseThrow(() -> new ResourceNotFoundException("Organizer not found: " + req.getOrganizerId()));
 
-        // handle players
-        String playersJson = writePlayers(
-                req.getPlayers() != null ? req.getPlayers() : new ArrayList<>()
-        );
+        List<TeamDto.PlayerLite> validatedPlayers = new ArrayList<>();
+
+        if (req.getPlayers() != null) {
+            for (TeamDto.PlayerLite playerLite : req.getPlayers()) {
+                Long playerId = playerLite.getPlayerId();
+                try {
+                    // Call player microservice to ensure player exists
+                    ResponseEntity<PlayerDto> response = playerClient.getPlayer(playerId);
+
+                    // Use actual player name from PlayerDto
+                    String playerName = response.getBody().getName();
+
+                    validatedPlayers.add(new TeamDto.PlayerLite(playerId, playerName,"Active"));
+                } catch (FeignException.NotFound e) {
+                    throw new IllegalArgumentException("Player not found with id: " + playerId);
+                }
+            }
+        }
+
+        String playersJson = writePlayers(validatedPlayers);
 
         Team t = Team.builder()
                 .name(req.getName())
                 .logo(req.getLogo())
                 .captainId(req.getCaptainId())
                 .captainName(req.getCaptainId() != null ? "Captain_" + req.getCaptainId() : null)
-                .players(playersJson)   // ✅ save players
+                .players(playersJson)   // save validated players as JSON
                 .organizer(organizer)
                 .matchesPlayed(0)
                 .wins(0)
@@ -104,6 +133,7 @@ public class TeamServiceImpl implements TeamService {
 
         return toDto(teamRepo.save(t));
     }
+
 
 
     @Override
@@ -135,15 +165,27 @@ public class TeamServiceImpl implements TeamService {
                 .orElseThrow(() -> new ResourceNotFoundException("Team with id " + teamId + " is not found"));
 
         List<TeamDto.PlayerLite> list = readPlayers(t.getPlayers());
+
         boolean exists = list.stream().anyMatch(p -> p.getPlayerId().equals(playerId));
         if (exists) {
-            throw new ResourceNotFoundException("Player with id " + playerId + " already exists in team " + teamId);
+            throw new IllegalArgumentException("Player with id " + playerId + " already exists in team " + teamId);
         }
 
-        list.add(new TeamDto.PlayerLite(playerId, "Player_" + playerId, "ACTIVE"));
+        try {
+            // Validate player existence and get player name
+            ResponseEntity<PlayerDto> response = playerClient.getPlayer(playerId);
+            String playerName = response.getBody().getName();
+
+            // Add player with actual name
+            list.add(new TeamDto.PlayerLite(playerId, playerName,"Active"));
+        } catch (FeignException.NotFound e) {
+            throw new IllegalArgumentException("Player not found with id: " + playerId);
+        }
+
         t.setPlayers(writePlayers(list));
         return toDto(teamRepo.save(t));
     }
+
 
     @Override
     public TeamDto removePlayer(Long teamId, Long playerId) {
@@ -208,4 +250,6 @@ public class TeamServiceImpl implements TeamService {
                 .createdAt(t.getCreatedAt())
                 .build();
     }
+
+	
 }
