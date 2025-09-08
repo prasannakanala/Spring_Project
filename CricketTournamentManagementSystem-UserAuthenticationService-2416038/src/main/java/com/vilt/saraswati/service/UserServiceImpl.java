@@ -1,31 +1,31 @@
 package com.vilt.saraswati.service;
 
-import java.time.LocalDateTime;
-
-import java.util.*;
-import java.util.Optional;
+import java.util.Date;
+import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
+import com.vilt.saraswati.config.JwtUtil;
 import com.vilt.saraswati.config.UserPrinciple;
-import com.vilt.saraswati.dto.AuthResponseDto;
+import com.vilt.saraswati.dto.LoginResponseDto;
 import com.vilt.saraswati.dto.LoginDto;
 import com.vilt.saraswati.dto.UpdateUserDto;
 import com.vilt.saraswati.dto.UserDto;
+import com.vilt.saraswati.dto.UserProfileDto;
 import com.vilt.saraswati.dto.UserRegistrationDto;
-import com.vilt.saraswati.model.AuthToken;
+import com.vilt.saraswati.exception.UserAlreadyExistsException;
+import com.vilt.saraswati.exception.UserNotFoundException;
 import com.vilt.saraswati.model.Role;
 import com.vilt.saraswati.model.User;
-import com.vilt.saraswati.repository.AuthTokenRepository;
 import com.vilt.saraswati.repository.UserRepository;
 
 @Service
@@ -37,30 +37,27 @@ public class UserServiceImpl implements UserService {
 	@Autowired
 	private PasswordEncoder passwordEncoder;
 	
+	 @Autowired
+    private AuthenticationManager authenticationManager;
+	
+    @Autowired
+    private JwtUtil jwtUtil;
+	
 	@Override
-	public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-	    User user = userRepository.findByUsername(username)
-	            .orElseThrow(() -> new UsernameNotFoundException("User not found with username: " + username));
-	    
-	    return UserPrinciple.build(user);	
-	}
-
-
-	@Override
-	public ResponseEntity<?> registerUser(UserRegistrationDto dto) {
+	public User registerUser(UserRegistrationDto dto) {
 	    if (dto.getRole().equalsIgnoreCase("admin")) {
-	        return ResponseEntity.badRequest().body("Admin registration not allowed via API");
+	        throw new IllegalArgumentException("Admin registration not allowed via API");
 	    }
 
 	    if (userRepository.existsByUsername(dto.getUsername()) || userRepository.existsByEmail(dto.getEmail())) {
-	        return ResponseEntity.status(HttpStatus.CONFLICT).body("Username or email already exists");
+	        throw new UserAlreadyExistsException("Username or email already exists");
 	    }
-	    
+
 	    Role roleEnum;
 	    try {
 	        roleEnum = Role.valueOf(dto.getRole().toUpperCase());
 	    } catch (IllegalArgumentException e) {
-	        return ResponseEntity.badRequest().body("Invalid role: must be player or organiser");
+	        throw new IllegalArgumentException("Invalid role: must be player or organiser");
 	    }
 
 	    User user = new User();
@@ -68,73 +65,84 @@ public class UserServiceImpl implements UserService {
 	    user.setEmail(dto.getEmail());
 	    user.setPassword(passwordEncoder.encode(dto.getPassword()));
 	    user.setRole(roleEnum);
-	    
-	    userRepository.save(user);
-	    
-	    Map<String, Object> response = new HashMap<>();
-	    response.put("message", "Registration successful");
-	    response.put("username", user.getUsername());
-	    response.put("role", user.getRole());
-	    response.put("To Login", "/auth/login");
 
-	    return ResponseEntity.status(HttpStatus.CREATED).body(response);
+	    return userRepository.save(user);
 	}
 
 
-	@Override
-	public AuthResponseDto authenticate(LoginDto loginDto) {
-		// TODO Auto-generated method stub
-		return null;
-	}
+	public LoginResponseDto loginUser(LoginDto dto) {
+        Authentication authentication = authenticationManager.authenticate(
+            new UsernamePasswordAuthenticationToken(dto.getUsername(), dto.getPassword())
+        );
+        SecurityContextHolder.getContext().setAuthentication(authentication);
 
-	@Override
-	public List<UserDto> getAllUsers() {
-		// TODO Auto-generated method stub
-		return null;
-	}
+        String jwt = jwtUtil.generateToken(authentication);
+        Date expiresAt = jwtUtil.extractExpiration(jwt);
+        String message = "Login successful! Welcome, " + dto.getUsername();
 
-	@Override
-	public UserDto getUserById(Long id) {
-		// TODO Auto-generated method stub
-		return null;
-	}
+        return new LoginResponseDto(jwt, expiresAt, message);
+    }
 
-	@Override
-	public void updateUser(Long id, UpdateUserDto dto) {
-		// TODO Auto-generated method stub
-		
-	}
+	 // 🔹 Get all users
+    @Override
+    public List<UserProfileDto> getAllUsers() {
+        return userRepository.findAll().stream()
+                .map(this::convertToProfileDto)
+                .collect(Collectors.toList());
+    }
 
-	@Override
-	public void deleteUser(Long id) {
-		// TODO Auto-generated method stub
-		
-	}
+    // 🔹 Get user by ID
+    @Override
+    public UserProfileDto getUserById(Long id) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + id));
+        return convertToProfileDto(user);
+    }
 
-	@Override
-	public void assignRole(Long id, Role roleName) {
-		// TODO Auto-generated method stub
-		
-	}
+    //  Update user
+    @Override
+    public UserProfileDto updateUser(Long id, UpdateUserDto dto) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + id));
 
-	@Override
-	public void logout(String token) {
-		// TODO Auto-generated method stub
-		
-	}
+        user.setUsername(dto.getUsername());
+        user.setEmail(dto.getEmailString());
+        user.setPassword(dto.getPassword());
 
-	@Override
-	public AuthResponseDto refreshToken(String refreshToken) {
-		// TODO Auto-generated method stub
-		return null;
-	}
+        User updated = userRepository.save(user);
+        return convertToProfileDto(updated);
+    }
 
-	@Override
-	public UserDto getCurrentUser(Authentication authentication) {
-		// TODO Auto-generated method stub
-		return null;
-	}
+    //  Delete user
+    @Override
+    public void deleteUser(Long id) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + id));
+        userRepository.delete(user);
+    }
 
+//    //  Assign role to user
+//    @Override
+//    public void assignRoleToUser(Long userId, String roleName) {
+//        User user = userRepository.findById(userId)
+//                .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + userId));
+//
+//        Role role = roleRepo.findByName(roleName.toUpperCase())
+//                .orElseThrow(() -> new RuntimeException("Role not found: " + roleName));
+//
+//        user.getRoles().add(role);
+//        userRepository.save(user);
+//    }
+
+    //  Utility: Convert Entity to DTO
+    private UserProfileDto convertToProfileDto(User user) {
+        UserProfileDto dto = new UserProfileDto();
+        dto.setId(user.getId());;
+        dto.setEmail(user.getEmail());
+        dto.setUsername(user.getUsername());
+        dto.setRole(user.getRole().name());
+        return dto;
+    }
     
 }
 

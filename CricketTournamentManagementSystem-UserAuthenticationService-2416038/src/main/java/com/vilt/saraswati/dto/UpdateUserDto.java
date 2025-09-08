@@ -16,7 +16,7 @@ import lombok.Setter;
 @AllArgsConstructor
 public class UpdateUserDto {
     private String username;
+    private String emailString;
     private String password;
-    private Role role;
 }
 

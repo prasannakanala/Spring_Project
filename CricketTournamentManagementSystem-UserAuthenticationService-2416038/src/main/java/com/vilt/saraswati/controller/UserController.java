@@ -20,55 +20,61 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.vilt.saraswati.dto.AuthResponseDto;
+import com.vilt.saraswati.dto.LoginResponseDto;
 import com.vilt.saraswati.dto.LoginDto;
 import com.vilt.saraswati.dto.UpdateUserDto;
 import com.vilt.saraswati.dto.UserDto;
+import com.vilt.saraswati.dto.UserProfileDto;
 import com.vilt.saraswati.model.Role;
 import com.vilt.saraswati.service.UserService;
 
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/api/user")
+@RequestMapping("/user")
+//@RequestMapping("/api/admin")
 public class UserController {
-
-	@Autowired
-	private UserService userService;
-
 	// not protected
 	@GetMapping
 	public ResponseEntity<String> welcome() {
 		return new ResponseEntity<String>("Welcome to Users", HttpStatus.OK);
 	}
+	@Autowired 
+    private UserService userService;
 
-//	// protected and role based access controlled
-//
-//	@GetMapping
-//	public ResponseEntity<List<UserDto>> getAllUsers() {
-//		return ResponseEntity.ok(userService.getAllUsers());
-//	}
-//
-//	@GetMapping("/{id}")
-//	public ResponseEntity<UserDto> getUserById(@PathVariable Long id) {
-//		return ResponseEntity.ok(userService.getUserById(id));
-//	}
-//
-//	@PutMapping("/{id}")
-//	public ResponseEntity<String> updateUser(@PathVariable Long id, @RequestBody UpdateUserDto dto) {
-//		userService.updateUser(id, dto);
-//		return ResponseEntity.ok("User updated");
-//	}
-//
-//	@DeleteMapping("/{id}")
-//	public ResponseEntity<String> deleteUser(@PathVariable Long id) {
-//		userService.deleteUser(id);
-//		return ResponseEntity.ok("User deleted");
-//	}
-//
-//	@PostMapping("/{id}/assign-role")
-//	public ResponseEntity<String> assignRole(@PathVariable Long id, @RequestParam Role roleName) {
-//		userService.assignRole(id, roleName);
-//		return ResponseEntity.ok("Role assigned");
-//	}
+    // Get all users
+	@PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/users")
+    public ResponseEntity<List<UserProfileDto>> getAllUsers() {
+        return ResponseEntity.ok(userService.getAllUsers());
+    }
+
+    // Get user by ID
+    @GetMapping("/users/{id}")
+    public ResponseEntity<UserProfileDto> getUserById(@PathVariable Long id) {
+        return ResponseEntity.ok(userService.getUserById(id));
+    }
+
+    // Update user
+    @PreAuthorize("hasRole('ADMIN')")
+    @PutMapping("/users/{id}")
+    public ResponseEntity<UserProfileDto> updateUser(@PathVariable Long id, @RequestBody UpdateUserDto userDto) {
+        return ResponseEntity.ok(userService.updateUser(id, userDto));
+    }
+
+    // Delete user
+    @PreAuthorize("hasRole('ADMIN')")
+    @DeleteMapping("/users/{id}")
+    public ResponseEntity<String> deleteUser(@PathVariable Long id) {
+        userService.deleteUser(id);
+        return ResponseEntity.ok("User deleted successfully");
+    }
+
+//    // Assign role to user
+//    @PostMapping("/users/{id}/assign-role")
+//    public ResponseEntity<String> assignRole(@PathVariable Long id, @RequestParam String roleName) {
+//        userService.assignRoleToUser(id, roleName);
+//        return ResponseEntity.ok("Role assigned successfully");
+//    }
+
 }
