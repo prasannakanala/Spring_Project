@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.vilt.saraswati.dto.TournamentRequestDTO;
 import com.vilt.saraswati.dto.TournamentResponseDTO;
+import com.vilt.saraswati.dto.TournamentUpdateDTO;
 import com.vilt.saraswati.service.TournamentService;
 
 import jakarta.validation.Valid;
@@ -49,7 +50,7 @@ public class TournamentController {
     @PutMapping("/{id}")
     public ResponseEntity<TournamentResponseDTO> updateTournament(
             @PathVariable Long id,
-            @Valid @RequestBody TournamentRequestDTO dto) {
+            @Valid @RequestBody TournamentUpdateDTO dto) {
         return ResponseEntity.ok(tournamentService.updateTournament(id, dto));
     }
 

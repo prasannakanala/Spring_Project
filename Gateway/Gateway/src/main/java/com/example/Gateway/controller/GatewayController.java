@@ -17,8 +17,8 @@ public class GatewayController {
 //        return ResponseEntity.ok("Player Service is unavailable. Please try again later.");
 //    }
 //
-//    @GetMapping("/fallback/tournament")
-//    public ResponseEntity<String> tournamentFallback() {
-//        return ResponseEntity.ok("Tournament Service is unavailable. Please try again later.");
-//    }
+    @GetMapping("/fallback/tournament")
+    public ResponseEntity<String> tournamentFallback() {
+        return ResponseEntity.ok("Tournament Service is unavailable. Please try again later.");
+    }
 }

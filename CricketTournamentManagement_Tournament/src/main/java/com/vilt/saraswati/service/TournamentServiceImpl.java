@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 
 import com.vilt.saraswati.dto.TournamentRequestDTO;
 import com.vilt.saraswati.dto.TournamentResponseDTO;
+import com.vilt.saraswati.dto.TournamentUpdateDTO;
 import com.vilt.saraswati.exception.TournamentNotFoundException;
 import com.vilt.saraswati.model.Tournament;
 import com.vilt.saraswati.repository.TournamentRepo;
@@ -28,13 +29,14 @@ public class TournamentServiceImpl implements TournamentService {
     }
 
     @Override
-    public TournamentResponseDTO updateTournament(Long id, TournamentRequestDTO request) {
+    public TournamentResponseDTO updateTournament(Long id, TournamentUpdateDTO request) {
         Tournament existing = tournamentRepository.findById(id)
                 .orElseThrow(() -> new TournamentNotFoundException(id));
 
         existing.setName(request.name());
         existing.setStartDate(request.startDate());
         existing.setEndDate(request.endDate());
+        existing.setLocation(request.location());
 
         Tournament updated = tournamentRepository.save(existing);
         return toDto(updated);
@@ -62,7 +64,7 @@ public class TournamentServiceImpl implements TournamentService {
                 .collect(Collectors.toList());
     }
 
-    // --- Mapping Helpers ---
+    //Mapping
     private Tournament toEntity(TournamentRequestDTO dto) {
         Tournament t = new Tournament();
         t.setName(dto.name());
