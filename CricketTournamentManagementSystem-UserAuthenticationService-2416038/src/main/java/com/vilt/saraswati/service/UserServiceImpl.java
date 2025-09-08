@@ -83,7 +83,7 @@ public class UserServiceImpl implements UserService {
         return new LoginResponseDto(jwt, expiresAt, message);
     }
 
-	 // 🔹 Get all users
+	 //  Get all users
     @Override
     public List<UserProfileDto> getAllUsers() {
         return userRepository.findAll().stream()
@@ -91,7 +91,7 @@ public class UserServiceImpl implements UserService {
                 .collect(Collectors.toList());
     }
 
-    // 🔹 Get user by ID
+    //  Get user by ID
     @Override
     public UserProfileDto getUserById(Long id) {
         User user = userRepository.findById(id)
@@ -134,7 +134,7 @@ public class UserServiceImpl implements UserService {
 //        userRepository.save(user);
 //    }
 
-    //  Utility: Convert Entity to DTO
+    //  Converting Entity to ProfileDTO bcz we dont need all info 
     private UserProfileDto convertToProfileDto(User user) {
         UserProfileDto dto = new UserProfileDto();
         dto.setId(user.getId());;
