@@ -1,0 +1,74 @@
+package com.vilt.saraswati.service;
+
+import com.vilt.saraswati.dto.PlayerStatsDto;
+import com.vilt.saraswati.exception.PlayerNotFoundException;
+import com.vilt.saraswati.exception.StatsNotFoundException;
+import com.vilt.saraswati.dto.PlayerStatsMapper;
+import com.vilt.saraswati.model.Player;
+import com.vilt.saraswati.model.PlayerStats;
+import com.vilt.saraswati.repository.PlayerRepository;
+import com.vilt.saraswati.repository.PlayerStatsRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+@Service
+public class PlayerStatsServiceImpl {
+
+    @Autowired
+    private PlayerRepository playerRepository;
+
+    private final PlayerStatsRepository playerStatsRepository;
+
+    public PlayerStatsServiceImpl(PlayerStatsRepository playerStatsRepository) {
+        this.playerStatsRepository = playerStatsRepository;
+    }
+
+    public PlayerStatsDto getStats(long id) {
+        PlayerStats stats = playerStatsRepository.findById(id)
+                .orElseThrow(() -> new StatsNotFoundException("Stats with id " + id + " not found"));
+        return PlayerStatsMapper.toDto(stats);
+    }
+
+    public int getMatchesPlayed(long id) {
+        PlayerStats stats = playerStatsRepository.findById(id)
+                .orElseThrow(() -> new StatsNotFoundException("Stats with id " + id + " not found"));
+        return stats.getMatchesPlayed();
+    }
+
+    public PlayerStatsDto updateMatchesPlayed(long id, int matchesPlayed) {
+        PlayerStats stats = playerStatsRepository.findById(id)
+                .orElseThrow(() -> new StatsNotFoundException("Stats with id " + id + " not found"));
+        stats.setMatchesPlayed(matchesPlayed);
+        return PlayerStatsMapper.toDto(playerStatsRepository.save(stats));
+    }
+
+    public PlayerStatsDto updateStats(long id, PlayerStatsDto dto) {
+        PlayerStats stats = playerStatsRepository.findById(id)
+                .orElseThrow(() -> new StatsNotFoundException("Stats with id " + id + " not found"));
+
+        stats.setMatchesPlayed(dto.getMatchesPlayed());
+        stats.setRunScored(dto.getRunScored());
+        stats.setWicketsTaken(dto.getWicketsTaken());
+        stats.setBattingAverage(dto.getBattingAverage());
+        stats.setBowlingAverage(dto.getBowlingAverage());
+
+        return PlayerStatsMapper.toDto(playerStatsRepository.save(stats));
+    }
+
+    public PlayerStatsDto createStatsForPlayer(Long playerId, PlayerStatsDto dto) {
+        Player player = playerRepository.findById(playerId)
+                .orElseThrow(() -> new PlayerNotFoundException("Player with id " + playerId + " not found"));
+
+        PlayerStats stats = PlayerStatsMapper.toEntity(dto);
+        stats.setPlayer(player);
+
+        PlayerStats saved = playerStatsRepository.save(stats);
+        return PlayerStatsMapper.toDto(saved);
+    }
+
+    public Player getPlayerFromStats(Long statsId) {
+        PlayerStats stats = playerStatsRepository.findById(statsId)
+                .orElseThrow(() -> new StatsNotFoundException("Stats with id " + statsId + " not found"));
+        return stats.getPlayer();
+    }
+}
