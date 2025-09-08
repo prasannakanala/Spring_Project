@@ -43,10 +43,12 @@ public class TournamentServiceImpl implements TournamentService {
     }
 
     @Override
-    public void deleteTournament(Long id) {
+    public String deleteTournament(Long id) {
         Tournament existing = tournamentRepository.findById(id)
                 .orElseThrow(() -> new TournamentNotFoundException(id));
         tournamentRepository.delete(existing);
+        String del = "Tournament with id: " + id + " deleted";
+        return del;
     }
 
     @Override
@@ -70,6 +72,7 @@ public class TournamentServiceImpl implements TournamentService {
         t.setName(dto.name());
         t.setStartDate(dto.startDate());
         t.setEndDate(dto.endDate());
+        t.setLocation(dto.location());
         return t;
     }
 

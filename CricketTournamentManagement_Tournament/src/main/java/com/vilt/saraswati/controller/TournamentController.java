@@ -56,8 +56,7 @@ public class TournamentController {
 
     // ORGANIZER, ADMIN
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteTournament(@PathVariable Long id) {
-        tournamentService.deleteTournament(id);
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<String> deleteTournament(@PathVariable Long id) {
+        return ResponseEntity.ok(tournamentService.deleteTournament(id));
     }
 }

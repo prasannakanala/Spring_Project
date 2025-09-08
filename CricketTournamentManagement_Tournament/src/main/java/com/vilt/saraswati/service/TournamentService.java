@@ -12,7 +12,7 @@ public interface TournamentService {
 
     TournamentResponseDTO updateTournament(Long id, TournamentUpdateDTO request);
 
-    void deleteTournament(Long id);
+    String deleteTournament(Long id);
 
     TournamentResponseDTO getTournamentById(Long id);
 
