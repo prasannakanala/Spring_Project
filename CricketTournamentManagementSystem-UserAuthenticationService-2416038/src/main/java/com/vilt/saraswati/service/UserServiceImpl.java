@@ -106,8 +106,8 @@ public class UserServiceImpl implements UserService {
                 .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + id));
 
         user.setUsername(dto.getUsername());
-        user.setEmail(dto.getEmailString());
-        user.setPassword(dto.getPassword());
+        user.setEmail(dto.getEmail());
+        user.setPassword(passwordEncoder.encode(dto.getPassword()));
 
         User updated = userRepository.save(user);
         return convertToProfileDto(updated);
