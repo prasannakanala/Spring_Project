@@ -1,0 +1,42 @@
+
+Team:
+Fetch all available teams	        			GET http://localhost:8080/api/teams
+Fetch details of a single team	       			GET http://localhost:8080/api/teams/
+
+Organizer:
+Organizer creates a new team	        		http://localhost:8080/api/organizer/teams
+Delete a team 									DELETE http://localhost:8080/api/organizer/teams/1
+Add a player to team							POST http://localhost:8080/api/organizer/teams/1?playerId=203
+Remove player from team							DELETE http://localhost:8080/api/organizer/teams/1/202
+Assign or change captain of team				http://localhost:8080/api/organizer/teams/1/captain
+Fetch team stats (matches, wins, losses)		GET http://localhost:8080/api/teams/1/stats
+
+	{
+  "teamId": 1,
+  "name": "Super Strikers",
+  "logo": "logo.png",
+  "captainId": 101,
+  "captainName": "Captain_101",
+  "players": [
+    { "playerId": 201, "name": "Ravi", "status": "ACTIVE" },
+    { "playerId": 202, "name": "Arjun", "status": "ACTIVE" }
+  ],
+  "matchesPlayed": 0,
+  "wins": 0,
+  "losses": 0,
+  "organizerId": 1
+}
+
+{
+  "name": "Super Strikers",
+  "logo": "logo.png",
+  "captainId": 101,
+  "organizerId": 1,
+  "players": [
+    { "playerId": 201, "name": "Ravi", "status": "ACTIVE" },
+    { "playerId": 202, "name": "Arjun", "status": "ACTIVE" }
+  ]
+}
+{
+  		"captainId": 202
+	}

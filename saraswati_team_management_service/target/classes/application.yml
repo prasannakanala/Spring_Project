@@ -1,0 +1,48 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: team-service
+  datasource:
+    url: jdbc:mysql://localhost:3306/teamdb?createDatabaseIfNotExist=true&serverTimezone=UTC
+    username: root
+    password: Pritish@1121
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+  cloud:
+   compatibility-verifier:
+    enabled: false
+
+eureka:
+ client:
+  service-url:
+   defaultZone: http://localhost:8761/eureka
+ instance:
+  hostname: localhost
+  prefer-ip-address: true	
+
+feign:
+  client:
+    config:
+      default:
+        loggerLevel: BASIC
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      playerService:
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 3
+      tournamentService:
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 3
+
+security:
+  jwt:
+    secret: "demo-secret-change-me-please-32-bytes-minimum"
+
