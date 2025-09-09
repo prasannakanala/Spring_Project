@@ -42,7 +42,6 @@ resilience4j:
         waitDurationInOpenState: 10s
         permittedNumberOfCallsInHalfOpenState: 3
 
-security:
-  jwt:
-    secret: "demo-secret-change-me-please-32-bytes-minimum"
+jwt:
+ secret: mysuperlong_secretkey_for_jwt2416038  
 

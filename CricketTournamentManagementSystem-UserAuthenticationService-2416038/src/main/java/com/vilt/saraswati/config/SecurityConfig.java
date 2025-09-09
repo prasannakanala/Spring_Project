@@ -46,6 +46,7 @@ public class SecurityConfig {
 	        .csrf().disable()
 	        .exceptionHandling(e -> e.authenticationEntryPoint(jwtAuthenticationEntryPoint))
 	        .authorizeHttpRequests(auth -> auth
+	        		.requestMatchers("/").permitAll()
 	            .requestMatchers("/auth/**","/user").permitAll()
 	            .requestMatchers("/user/users/**").hasRole("ADMIN")
 	            .anyRequest().authenticated()
