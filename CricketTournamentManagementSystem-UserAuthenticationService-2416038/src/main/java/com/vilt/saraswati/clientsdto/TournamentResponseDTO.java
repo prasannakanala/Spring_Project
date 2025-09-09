@@ -1,8 +1,6 @@
-package com.vilt.saraswati.dto;
+package com.vilt.saraswati.clientsdto;
 
 import java.time.LocalDate;
-
-
 
 public record TournamentResponseDTO(
 	    Long id,

@@ -49,6 +49,7 @@ public class SecurityConfig {
 	        		.requestMatchers("/").permitAll()
 	            .requestMatchers("/auth/**","/user").permitAll()
 	            .requestMatchers("/user/users/**").hasRole("ADMIN")
+	            .requestMatchers("/tournaments/**").hasRole("ADMIN")
 	            .anyRequest().authenticated()
 	        )
 	        .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
