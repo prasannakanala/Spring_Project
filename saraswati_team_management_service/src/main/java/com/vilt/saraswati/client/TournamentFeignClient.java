@@ -8,15 +8,13 @@ import org.springframework.http.ResponseEntity;
 import com.vilt.saraswati.dto.TournamentResponseDTO;
 import java.util.List;
 
-@FeignClient(name = "tournament-service" )
+@FeignClient(name = "tournament-service")
 public interface TournamentFeignClient {
 
     @GetMapping("/tournaments")
     ResponseEntity<List<TournamentResponseDTO>> getAllTournaments();
-    
     @GetMapping("/tournaments/{id}")
-    ResponseEntity<TournamentResponseDTO> getTournamentById(@PathVariable("id")  Long id);
-    
+    public ResponseEntity<TournamentResponseDTO> getTournamentById(@PathVariable Long id);
     @GetMapping("/tournament-teams/teams/{teamId}/tournaments")
-    public ResponseEntity<List<TournamentResponseDTO>> getTournamentsByTeam(@PathVariable("teamId") Long teamId);
+    public ResponseEntity<List<TournamentResponseDTO>> getTournamentsByTeam(@PathVariable Long teamId);
 }

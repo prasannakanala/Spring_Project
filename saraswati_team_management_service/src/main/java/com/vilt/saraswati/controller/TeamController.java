@@ -30,7 +30,7 @@ public class TeamController {
     
     @GetMapping("/teams/{teamId}/tournaments")
     public ResponseEntity<List<TournamentResponseDTO>> getTournamentsByTeam(@PathVariable Long teamId){
-    	return teamService.getTournamentsByTeam(teamId);
+    	 return teamService.getTournamentsByTeam(teamId);
     }
     
     

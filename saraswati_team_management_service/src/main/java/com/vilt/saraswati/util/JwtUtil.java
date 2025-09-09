@@ -22,13 +22,17 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.JwtParser;
 import io.jsonwebtoken.security.Keys;
 
+/**
+ * Utility to validate and parse JWTs issued by your auth-service (HS256).
+ * Expects a claim named "role" that contains a list of role strings (e.g. ["ROLE_ADMIN"]).
+ */
 @Component
 public class JwtUtil {
 
     private final String secret;
 
     private SecretKey secretKey;
-    private static JwtParser jwtParser;
+    private JwtParser jwtParser;
 
     public JwtUtil(@Value("${jwt.secret}") String secret) {
         this.secret = Objects.requireNonNull(secret, "JWT secret must be provided");
@@ -42,59 +46,75 @@ public class JwtUtil {
                 .build();
     }
 
-    // ✅ Validate token signature & expiration
-    public static boolean validateToken(String token) {
+    /**
+     * Validates the token signature and expiration.
+     * @param token raw JWT (without "Bearer " prefix)
+     * @return true if valid (signature ok and not expired), false otherwise
+     */
+    public boolean validateToken(String token) {
         try {
             jwtParser.parseClaimsJws(token);
             return true;
         } catch (JwtException | IllegalArgumentException ex) {
+            // token invalid (expired, signature invalid, malformed, etc.)
             return false;
         }
     }
 
-    // ✅ Get all claims from token
+    /**
+     * Parse and return all claims. This will throw JwtException for invalid token.
+     */
     public Claims getAllClaims(String token) {
         return jwtParser.parseClaimsJws(token).getBody();
     }
 
-    // ✅ Get username (subject) from token
+    /**
+     * Return subject (username).
+     */
     public String getUsername(String token) {
         return getAllClaims(token).getSubject();
     }
 
-    // ✅ Extract roles from "role" claim and prefix with ROLE_ for Spring Security
+    /**
+     * Extract roles from the "role" claim.
+     * Accepts:
+     *  - a List<?> (e.g. ["ROLE_ADMIN"])
+     *  - a single String  (e.g. "ROLE_ADMIN" or "ROLE_ADMIN,ROLE_USER")
+     */
     @SuppressWarnings("unchecked")
     public List<String> getRoles(String token) {
         Claims claims = getAllClaims(token);
         Object raw = claims.get("role");
         if (raw == null) return Collections.emptyList();
 
-        List<String> roles;
-
         if (raw instanceof List<?>) {
-            roles = ((List<?>) raw).stream()
+            return ((List<?>) raw).stream()
                     .map(Objects::toString)
-                    .map(r -> r.toUpperCase().startsWith("ROLE_") ? r.toUpperCase() : "ROLE_" + r.toUpperCase())
-                    .collect(Collectors.toList());
-        } else {
-            // single string or comma-separated string
-            roles = Arrays.stream(raw.toString().split(","))
-                    .map(String::trim)
-                    .filter(s -> !s.isEmpty())
-                    .map(r -> r.toUpperCase().startsWith("ROLE_") ? r.toUpperCase() : "ROLE_" + r.toUpperCase())
                     .collect(Collectors.toList());
         }
 
-        return roles;
+        // if it's a single string (maybe comma separated)
+        String asString = raw.toString();
+        if (asString.contains(",")) {
+            return Arrays.stream(asString.split(","))
+                    .map(String::trim)
+                    .filter(s -> !s.isEmpty())
+                    .collect(Collectors.toList());
+        }
+        return List.of(asString);
     }
 
-    // ✅ Build Spring Authentication from token
+    /**
+     * Build a Spring Authentication from the token. The authorities are created from the
+     * raw strings returned by getRoles(...) (e.g. "ROLE_ADMIN").
+     */
     public Authentication getAuthentication(String token) {
         String username = getUsername(token);
         List<GrantedAuthority> authorities = getRoles(token).stream()
                 .map(SimpleGrantedAuthority::new)
                 .collect(Collectors.toList());
 
+        // principal can be a simple Spring Security User with username + authorities
         User principal = new User(username, "", authorities);
         return new UsernamePasswordAuthenticationToken(principal, token, authorities);
     }

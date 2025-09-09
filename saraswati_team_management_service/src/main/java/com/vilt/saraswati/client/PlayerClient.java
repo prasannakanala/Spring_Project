@@ -1,22 +1,9 @@
-//package com.vilt.saraswati.client;
+//package com.saraswati_team_management_service.client;
 //
-//import java.util.List;
+//public class PlayerClient {
 //
-//import org.springframework.cloud.openfeign.FeignClient;
-//import org.springframework.http.ResponseEntity;
-//import org.springframework.web.bind.annotation.GetMapping;
-//import org.springframework.web.bind.annotation.PathVariable;
-//
-//import com.vilt.saraswati.dto.PlayerDto;
-//import com.vilt.saraswati.dto.TournamentResponseDTO;
-//
-//@FeignClient(name = "player-management" )
-//public interface PlayerClient {
-//
-//	@GetMapping("/api/players/{id}")
-//    public ResponseEntity<PlayerDto> getPlayer(@PathVariable long id);
 //}
 //
 //
-//
-//
+
+

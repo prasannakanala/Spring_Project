@@ -2,9 +2,7 @@ package com.vilt.saraswati.service;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-//import com.vilt.saraswati.client.PlayerClient;
 import com.vilt.saraswati.client.TournamentFeignClient;
-import com.vilt.saraswati.dto.PlayerDto;
 //import com.vilt.saraswati.client.TournamentFeignClient;
 import com.vilt.saraswati.dto.TeamDto;
 //import com.vilt.saraswati.dto.TeamRegistrationDto;
@@ -19,8 +17,6 @@ import com.vilt.saraswati.exception.ResourceNotFoundException;
 import com.vilt.saraswati.repository.OrganizerRepository;
 //import com.vilt.saraswati.repository.TeamRegistrationRepository;
 import com.vilt.saraswati.repository.TeamRepository;
-
-import feign.FeignException;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -39,16 +35,14 @@ public class TeamServiceImpl implements TeamService {
     private final ObjectMapper mapper = new ObjectMapper();
    
     private final TournamentFeignClient tournamentFeignClient;
-   // private final PlayerClient playerClient;
     public TeamServiceImpl(TeamRepository teamRepo,
                            OrganizerRepository organizerRepo,
                            TournamentFeignClient tournamentFeignClient
-                          // PlayerClient playerClient
+                           
                            ) {
         this.teamRepo = teamRepo;
         this.organizerRepo = organizerRepo;
 		this.tournamentFeignClient = tournamentFeignClient;
-		//this.playerClient = playerClient;;
        
 		
 		
@@ -57,12 +51,15 @@ public class TeamServiceImpl implements TeamService {
     public ResponseEntity<List<TournamentResponseDTO>> getAllTournaments() {
         return tournamentFeignClient.getAllTournaments();
     }
-    public ResponseEntity<TournamentResponseDTO> getTournamentById(Long id) {
-        return tournamentFeignClient.getTournamentById(id);
-    }
+    
+    @Override
+	public ResponseEntity<TournamentResponseDTO> getTournamentById(Long id) {
+    	return tournamentFeignClient.getTournamentById(id);
+	}
+    
     @Override
 	public ResponseEntity<List<TournamentResponseDTO>> getTournamentsByTeam(Long teamId) {
-		return tournamentFeignClient.getTournamentsByTeam(teamId);
+    	return tournamentFeignClient.getTournamentsByTeam(teamId);
 	}
 
     // ---------- Reads ----------
@@ -158,7 +155,6 @@ public class TeamServiceImpl implements TeamService {
         return toDto(teamRepo.save(t));
     }
 
-
     @Override
     public TeamDto removePlayer(Long teamId, Long playerId) {
         Team t = findTeam(teamId);
@@ -222,6 +218,8 @@ public class TeamServiceImpl implements TeamService {
                 .createdAt(t.getCreatedAt())
                 .build();
     }
+
+	
 
 	
 }

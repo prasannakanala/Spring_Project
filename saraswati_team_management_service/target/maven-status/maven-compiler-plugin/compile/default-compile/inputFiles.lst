@@ -1,14 +1,12 @@
 C:\Users\LENOVO\cricket-tournament-management-system_ttp2epms2539_team-9\saraswati_team_management_service\src\main\java\com\vilt\saraswati\client\PlayerClient.java
 C:\Users\LENOVO\cricket-tournament-management-system_ttp2epms2539_team-9\saraswati_team_management_service\src\main\java\com\vilt\saraswati\client\TournamentFeignClient.java
+C:\Users\LENOVO\cricket-tournament-management-system_ttp2epms2539_team-9\saraswati_team_management_service\src\main\java\com\vilt\saraswati\config\FeignClientInterceptor.java
 C:\Users\LENOVO\cricket-tournament-management-system_ttp2epms2539_team-9\saraswati_team_management_service\src\main\java\com\vilt\saraswati\config\FeignConfig.java
 C:\Users\LENOVO\cricket-tournament-management-system_ttp2epms2539_team-9\saraswati_team_management_service\src\main\java\com\vilt\saraswati\config\JwtAuthFilter.java
 C:\Users\LENOVO\cricket-tournament-management-system_ttp2epms2539_team-9\saraswati_team_management_service\src\main\java\com\vilt\saraswati\config\SecurityConfig.java
 C:\Users\LENOVO\cricket-tournament-management-system_ttp2epms2539_team-9\saraswati_team_management_service\src\main\java\com\vilt\saraswati\controller\OrganizerTeamController.java
 C:\Users\LENOVO\cricket-tournament-management-system_ttp2epms2539_team-9\saraswati_team_management_service\src\main\java\com\vilt\saraswati\controller\TeamController.java
 C:\Users\LENOVO\cricket-tournament-management-system_ttp2epms2539_team-9\saraswati_team_management_service\src\main\java\com\vilt\saraswati\dto\OrganizerDTO.java
-C:\Users\LENOVO\cricket-tournament-management-system_ttp2epms2539_team-9\saraswati_team_management_service\src\main\java\com\vilt\saraswati\dto\PlayerDto.java
-C:\Users\LENOVO\cricket-tournament-management-system_ttp2epms2539_team-9\saraswati_team_management_service\src\main\java\com\vilt\saraswati\dto\PreferredPosition.java
-C:\Users\LENOVO\cricket-tournament-management-system_ttp2epms2539_team-9\saraswati_team_management_service\src\main\java\com\vilt\saraswati\dto\Skill_Level.java
 C:\Users\LENOVO\cricket-tournament-management-system_ttp2epms2539_team-9\saraswati_team_management_service\src\main\java\com\vilt\saraswati\dto\TeamDto.java
 C:\Users\LENOVO\cricket-tournament-management-system_ttp2epms2539_team-9\saraswati_team_management_service\src\main\java\com\vilt\saraswati\dto\TeamRequest.java
 C:\Users\LENOVO\cricket-tournament-management-system_ttp2epms2539_team-9\saraswati_team_management_service\src\main\java\com\vilt\saraswati\dto\TeamStatsDto.java
