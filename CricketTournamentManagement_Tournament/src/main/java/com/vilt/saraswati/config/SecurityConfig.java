@@ -25,21 +25,18 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
             .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                // 🎯 Tournaments
+                //Tournaments
                 .requestMatchers(HttpMethod.GET, "/tournaments/**").hasAnyRole("ADMIN", "ORGANISER", "PLAYER")
                 .requestMatchers(HttpMethod.POST, "/tournaments/**").hasAnyRole("ADMIN", "ORGANISER")
                 .requestMatchers(HttpMethod.PUT, "/tournaments/**").hasAnyRole("ADMIN", "ORGANISER")
                 .requestMatchers(HttpMethod.DELETE, "/tournaments/**").hasAnyRole("ADMIN", "ORGANISER")
 
-                // 🎯 Tournament Teams
-                .requestMatchers(HttpMethod.GET, "/tournament-teams/**").hasAnyRole("ADMIN", "ORGANISER")
+                //Tournament Teams
+                .requestMatchers(HttpMethod.GET, "/tournament-teams/**").hasAnyRole("ADMIN", "ORGANISER", "PLAYER")
                 .requestMatchers(HttpMethod.POST, "/tournament-teams/**").hasAnyRole("ADMIN", "ORGANISER")
                 .requestMatchers(HttpMethod.DELETE, "/tournament-teams/**").hasAnyRole("ADMIN", "ORGANISER")
 
-                // 🎯 Admin-only endpoints (if you add later)
-//                .requestMatchers("/admin/**").hasRole("ADMIN")
-
-                // 🎯 Eureka/Actuator endpoints (health checks)
+                //Eureka/Actuator endpoints (health checks)
                 .requestMatchers("/actuator/**", "/eureka/**").permitAll()
 
                 // Any other request → must be authenticated
