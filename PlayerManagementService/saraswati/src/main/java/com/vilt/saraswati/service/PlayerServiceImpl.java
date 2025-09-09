@@ -16,23 +16,26 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
-public class PlayerServiceImpl {
+public class PlayerServiceImpl implements PlayerService {
 
     @Autowired
     private PlayerRepository playerRepository;
 
+    @Override
     public PlayerDto getPlayer(long id) {
         Player player = playerRepository.findById(id)
                 .orElseThrow(() -> new PlayerNotFoundException("Player with id " + id + " not found"));
         return PlayerMapper.toDto(player);
     }
 
+    @Override
     public PlayerDto savePlayer(PlayerDto dto) {
         Player player = PlayerMapper.toEntity(dto);
         Player saved = playerRepository.save(player);
         return PlayerMapper.toDto(saved);
     }
 
+    @Override
     public PlayerDto updatePlayerContactNo(long id, String newContact) {
         Player player = playerRepository.findById(id)
                 .orElseThrow(() -> new PlayerNotFoundException("Player with id " + id + " not found"));
@@ -40,6 +43,7 @@ public class PlayerServiceImpl {
         return PlayerMapper.toDto(playerRepository.save(player));
     }
 
+    @Override
     public PlayerDto updatePlayerName(long id, String newName) {
         Player player = playerRepository.findById(id)
                 .orElseThrow(() -> new PlayerNotFoundException("Player with id " + id + " not found"));
@@ -47,6 +51,7 @@ public class PlayerServiceImpl {
         return PlayerMapper.toDto(playerRepository.save(player));
     }
 
+    @Override
     public PlayerDto updatePlayerEmail(long id, String newEmail) {
         Player player = playerRepository.findById(id)
                 .orElseThrow(() -> new PlayerNotFoundException("Player with id " + id + " not found"));
@@ -54,6 +59,7 @@ public class PlayerServiceImpl {
         return PlayerMapper.toDto(playerRepository.save(player));
     }
 
+    @Override
     public PlayerDto updatePlayerDob(Long playerId, LocalDate newDob) {
         Player player = playerRepository.findById(playerId)
                 .orElseThrow(() -> new PlayerNotFoundException("Player with id " + playerId + " not found"));
@@ -61,6 +67,7 @@ public class PlayerServiceImpl {
         return PlayerMapper.toDto(playerRepository.save(player));
     }
 
+    @Override
     public PlayerDto updatePlayerSkillLevel(long id, Skill_Level newSkillLevel) {
         Player player = playerRepository.findById(id)
                 .orElseThrow(() -> new PlayerNotFoundException("Player with id " + id + " not found"));
@@ -68,6 +75,7 @@ public class PlayerServiceImpl {
         return PlayerMapper.toDto(playerRepository.save(player));
     }
 
+    @Override
     public PlayerDto updatePlayerPreferredPosition(long id, PreferredPosition newPosition) {
         Player player = playerRepository.findById(id)
                 .orElseThrow(() -> new PlayerNotFoundException("Player with id " + id + " not found"));
@@ -75,6 +83,7 @@ public class PlayerServiceImpl {
         return PlayerMapper.toDto(playerRepository.save(player));
     }
 
+    @Override
     public PlayerDto updatePlayerTeam(long id, int newTeamId) {
         Player player = playerRepository.findById(id)
                 .orElseThrow(() -> new PlayerNotFoundException("Player with id " + id + " not found"));
@@ -82,12 +91,14 @@ public class PlayerServiceImpl {
         return PlayerMapper.toDto(playerRepository.save(player));
     }
 
+    @Override
     public PlayerStats getStatsFromPlayer(Long playerId) {
         Player player = playerRepository.findById(playerId)
                 .orElseThrow(() -> new PlayerNotFoundException("Player with id " + playerId + " not found"));
         return player.getStats();
     }
 
+    @Override
     public List<PlayerDto> getPlayersByTeam(int teamId) {
         List<Player> players = playerRepository.findByTeamId(teamId);
         if (players.isEmpty()) {
