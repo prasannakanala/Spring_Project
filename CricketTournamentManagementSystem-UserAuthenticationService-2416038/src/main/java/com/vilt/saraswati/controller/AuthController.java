@@ -65,21 +65,6 @@ public class AuthController {
 		    LoginResponseDto response = userService.loginUser(dto);
 		    return ResponseEntity.ok(response);
 		}
-//
-//    @PostMapping("/logout")
-//    public ResponseEntity<String> logout(@RequestHeader("Authorization") String token) {
-//        userService.logout(token);
-//        return ResponseEntity.ok("Logged out");
-//    }
-//
-//    @PostMapping("/refresh")
-//    public ResponseEntity<AuthResponseDto> refreshToken(@RequestBody String refreshToken) {
-//        return ResponseEntity.ok(userService.refreshToken(refreshToken));
-//    }
-//
-//    @GetMapping("/me")
-//    public ResponseEntity<UserDto> getCurrentUser(Authentication authentication) {
-//        return ResponseEntity.ok(userService.getCurrentUser(authentication));
-//    }
+
 }
 
