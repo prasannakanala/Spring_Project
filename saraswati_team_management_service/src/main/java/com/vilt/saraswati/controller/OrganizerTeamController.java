@@ -12,6 +12,7 @@ import com.vilt.saraswati.dto.TeamDto;
 //import com.vilt.saraswati.dto.TeamRegistrationDto;
 //import com.vilt.saraswati.dto.TeamRegistrationRequest;
 import com.vilt.saraswati.dto.TeamRequest;
+import com.vilt.saraswati.dto.TeamStatsDto;
 import com.vilt.saraswati.dto.TournamentResponseDTO;
 import com.vilt.saraswati.service.TeamService;
 
@@ -54,6 +55,13 @@ public class OrganizerTeamController {
     @DeleteMapping("/{teamId}/{playerId}")
     public TeamDto removePlayer(@PathVariable Long teamId, @PathVariable Long playerId) {
         return teamService.removePlayer(teamId, playerId);
+    }
+    
+    @PutMapping("/{teamId}/stats")
+    public TeamStatsDto updateTeamStats(
+            @PathVariable Long teamId,
+            @RequestBody TeamStatsDto statsRequest) {
+        return teamService.updateTeamStats(teamId, statsRequest);
     }
 
     

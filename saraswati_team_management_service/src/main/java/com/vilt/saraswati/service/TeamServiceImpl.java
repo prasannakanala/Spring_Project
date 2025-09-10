@@ -58,9 +58,14 @@ public class TeamServiceImpl implements TeamService {
 	}
     
     @Override
-	public ResponseEntity<List<TournamentResponseDTO>> getTournamentsByTeam(Long teamId) {
-    	return tournamentFeignClient.getTournamentsByTeam(teamId);
-	}
+    public ResponseEntity<List<TournamentResponseDTO>> getTournamentsByTeam(Long teamId) {
+        ResponseEntity<List<TournamentResponseDTO>> response = tournamentFeignClient.getTournamentsByTeam(teamId);
+        if (response.getBody() == null || response.getBody().isEmpty()) {
+            throw new ResourceNotFoundException("No tournaments found for team with id " + teamId);
+        }
+        return response;
+    }
+
 
     // ---------- Reads ----------
     @Override
@@ -184,6 +189,28 @@ public class TeamServiceImpl implements TeamService {
         t.setCaptainName("Captain_" + captainId); // stub
         return toDto(t);
     }
+    
+    @Override
+    public TeamStatsDto updateTeamStats(Long teamId, TeamStatsDto statsRequest) {
+        Team team = teamRepo.findById(teamId)
+                .orElseThrow(() -> new ResourceNotFoundException("Team with id " + teamId + " not found"));
+
+        // Update stats
+        team.setMatchesPlayed(statsRequest.getMatchesPlayed());
+        team.setWins(statsRequest.getWins());
+        team.setLosses(statsRequest.getLosses());
+
+        Team updatedTeam = teamRepo.save(team);
+
+        return TeamStatsDto.builder()
+                .teamId(updatedTeam.getTeamId())
+                .matchesPlayed(updatedTeam.getMatchesPlayed())
+                .wins(updatedTeam.getWins())
+                .losses(updatedTeam.getLosses())
+                .build();
+    }
+
+    
 
     // ---------- Helpers ----------
     private Team findTeam(Long id) {

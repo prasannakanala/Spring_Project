@@ -1,4 +1,4 @@
-package com.vilt.saraswati.dto;
+package com.vilt.saraswati.clientsdto;
 
 public enum Skill_Level {
     Beginner,
