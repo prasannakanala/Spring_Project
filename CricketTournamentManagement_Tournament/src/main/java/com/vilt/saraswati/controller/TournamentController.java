@@ -42,15 +42,22 @@ public class TournamentController {
 
     // ORGANIZER, ADMIN
     @PostMapping
-    public ResponseEntity<TournamentResponseDTO> createTournament(@Valid @RequestBody TournamentRequestDTO dto) {
+    public ResponseEntity<?> createTournament(@Valid @RequestBody TournamentRequestDTO dto) {
+    	if(dto.endDate().isBefore(dto.startDate())) {
+    		return ResponseEntity.badRequest().body("End Date cannot be before start date");
+    	}
         return ResponseEntity.status(HttpStatus.CREATED).body(tournamentService.createTournament(dto));
     }
 
     // ORGANIZER, ADMIN
     @PutMapping("/{id}")
-    public ResponseEntity<TournamentResponseDTO> updateTournament(
+    public ResponseEntity<?> updateTournament(
             @PathVariable Long id,
             @Valid @RequestBody TournamentUpdateDTO dto) {
+    	
+    	if(dto.endDate().isBefore(dto.startDate())) {
+    		return ResponseEntity.badRequest().body("End Date cannot be before start date");
+    	}
         return ResponseEntity.ok(tournamentService.updateTournament(id, dto));
     }
 

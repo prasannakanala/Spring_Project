@@ -47,6 +47,7 @@ public class AuthController {
 			return new ResponseEntity<String>("Welcome to Auth Users", HttpStatus.OK);
 		}
 
+		//permit all not protected
 		@PostMapping("/register")
 	    public ResponseEntity<?> registerUser(@Valid @RequestBody UserRegistrationDto user) {
 	        User regUser = userService.registerUser(user);

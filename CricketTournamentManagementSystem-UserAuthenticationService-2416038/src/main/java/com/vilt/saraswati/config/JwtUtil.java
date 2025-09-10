@@ -4,9 +4,11 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 
 import javax.crypto.SecretKey;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -15,19 +17,34 @@ import org.springframework.stereotype.Component;
 import com.vilt.saraswati.dto.LoginDto;
 
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
+import io.jsonwebtoken.JwtParser;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
+import jakarta.annotation.PostConstruct;
 import jakarta.servlet.http.HttpServletRequest;
 
 @Component
 public class JwtUtil {
 
-    private final static String KEY = "mysuperlong_secretkey_for_jwt2416038";
-    private static final SecretKey SECRET_KEY = Keys
-			.hmacShaKeyFor(KEY.getBytes(StandardCharsets.UTF_8));
+	private final String secret;
 
-  //private final long EXPIRATION_TIME = 1000*60*60;//(1hr)
+    private SecretKey secretKey;
+    private JwtParser jwtParser;
+
+    public JwtUtil(@Value("${jwt.secret}") String secret) {
+        this.secret = Objects.requireNonNull(secret, "JWT secret must be provided");
+    }
+
+    @PostConstruct
+    public void init() {
+        this.secretKey = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+        this.jwtParser = Jwts.parserBuilder()
+                .setSigningKey(this.secretKey)
+                .build();
+    }
+    
     
     public String generateToken(Authentication authentication) {
 
@@ -40,18 +57,13 @@ public class JwtUtil {
 				.setSubject(userDetails.getUsername())
 				.claim("role", roles).setIssuedAt(new Date())
 				.setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60 * 10)) // 10 hours
-				.signWith(SECRET_KEY, SignatureAlgorithm.HS256) // secure signing
+				.signWith(secretKey, SignatureAlgorithm.HS256) // secure signing
 				.compact();
 	}
 
     
     private Claims extractAllClaims(String token) {
-    	// your key here (should be a Key, not raw string for best practice)->hmacShakey
-	    return Jwts.parserBuilder()
-	               .setSigningKey(SECRET_KEY)   // set the key used to verify the token
-	               .build()
-	               .parseClaimsJws(token)       // parse and validate the JWT
-	               .getBody();                  // extract the payload (claims)
+    	 return jwtParser.parseClaimsJws(token).getBody();
 
 	}
 
@@ -65,15 +77,15 @@ public class JwtUtil {
 		return extractAllClaims(token).getExpiration();
 	}
 
-    public boolean validateToken(String token) {
-//        try {
-//            Jwts.parser().setSigningKey(SECRET_KEY).parseClaimsJws(token);
-//            return true;
-//        } catch (JwtException e) {
-//            return false;
-//        }
-        return !isTokenExpired(token);
-    }
+	public boolean validateToken(String token) {
+	    try {
+	        jwtParser.parseClaimsJws(token);
+	        return true;
+	    } catch (JwtException | IllegalArgumentException ex) {
+	        return false;
+	    }
+	}
+
 //
 //    public User extractUser(String token) {
 //        String username = Jwts.parser().setSigningKey(SECRET_KEY)

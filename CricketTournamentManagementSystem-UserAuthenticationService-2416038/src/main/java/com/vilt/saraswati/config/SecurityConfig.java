@@ -5,6 +5,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -30,25 +31,20 @@ public class SecurityConfig {
 	    return new JwtAuthFilter(jwtUtil, authUserDetailsService);
 	}
 
-	
 	@Autowired
 	private PasswordEncoder passwordEncoder;
 	
 	@Autowired
 	private JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
-	
-
-
-	
 	@Bean
 	public SecurityFilterChain filterChain(HttpSecurity http, JwtAuthFilter jwtAuthFilter) throws Exception {
 	    http
-	        .csrf().disable()
+	        .csrf(csrf -> csrf.disable())
 	        .exceptionHandling(e -> e.authenticationEntryPoint(jwtAuthenticationEntryPoint))
 	        .authorizeHttpRequests(auth -> auth
 	        		.requestMatchers("/").permitAll()
 	            .requestMatchers("/auth/**","/user").permitAll()
-	            .requestMatchers("/user/users/**").hasRole("ADMIN")
+	            .requestMatchers("/user/users/**").hasAnyRole("ADMIN","ORGANISER")
 	            .requestMatchers("/tournaments/**").hasRole("ADMIN")
 	            .anyRequest().authenticated()
 	        )
@@ -63,22 +59,12 @@ public class SecurityConfig {
     //rather than UsernameAndPasswordFilter
 
 	
-	@Autowired
-	protected void configure(AuthenticationManagerBuilder authority) throws Exception {
-		authority.userDetailsService(authUserDetailsService).passwordEncoder(passwordEncoder);
-
-	}
-
-	@Bean
-	AuthenticationManager authenticationManager(HttpSecurity http) throws Exception {
-		 
-		    AuthenticationManagerBuilder authManagerBuilder =
-		            http.getSharedObject(AuthenticationManagerBuilder.class);
-		    
-		    authManagerBuilder.userDetailsService(authUserDetailsService)
-            .passwordEncoder(passwordEncoder);
-
-		    
-		    return authManagerBuilder.build();
-	}
+	
+	// AuthenticationManager - other components  use it to authenticate users.
+	//AuthenticationConfiguration - holds the current authentication setup and allows us to get the default AuthenticationManager
+	//instead of building AuthenticationManagerBuilder
+	 @Bean
+	    public AuthenticationManager authenticationManager(AuthenticationConfiguration authConfig) throws Exception {
+	        return authConfig.getAuthenticationManager();
+	    }
 }

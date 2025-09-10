@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 
 @RestController
-@RequestMapping("/")
+@RequestMapping
 public class EntryController {
 	
 	@GetMapping
@@ -20,6 +20,7 @@ public class EntryController {
 	{
 		
 		HashMap<String, String> endpoints = new HashMap<>();
+		endpoints.put("Welcome To Cricket Tournament Management", "");
 		endpoints.put("Register", "/auth/register");
         endpoints.put("Login", "/auth/login");
         

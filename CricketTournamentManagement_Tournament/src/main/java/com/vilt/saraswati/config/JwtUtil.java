@@ -22,10 +22,6 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.JwtParser;
 import io.jsonwebtoken.security.Keys;
 
-/**
- * Utility to validate and parse JWTs issued by your auth-service (HS256).
- * Expects a claim named "role" that contains a list of role strings (e.g. ["ROLE_ADMIN"]).
- */
 @Component
 public class JwtUtil {
 
@@ -46,31 +42,24 @@ public class JwtUtil {
                 .build();
     }
 
-    /**
-     * Validates the token signature and expiration.
-     * @param token raw JWT (without "Bearer " prefix)
-     * @return true if valid (signature ok and not expired), false otherwise
-     */
+//  Validates the token signature and expiration.
+//  @return true if valid (signature ok and not expired), false otherwise
     public boolean validateToken(String token) {
         try {
             jwtParser.parseClaimsJws(token);
             return true;
         } catch (JwtException | IllegalArgumentException ex) {
-            // token invalid (expired, signature invalid, malformed, etc.)
+//        	Invalid Token
             return false;
         }
     }
 
-    /**
-     * Parse and return all claims. This will throw JwtException for invalid token.
-     */
+//  Parse and return all claims. This will throw JwtException for invalid token.
     public Claims getAllClaims(String token) {
         return jwtParser.parseClaimsJws(token).getBody();
     }
 
-    /**
-     * Return subject (username).
-     */
+    
     public String getUsername(String token) {
         return getAllClaims(token).getSubject();
     }
@@ -81,7 +70,7 @@ public class JwtUtil {
      *  - a List<?> (e.g. ["ROLE_ADMIN"])
      *  - a single String  (e.g. "ROLE_ADMIN" or "ROLE_ADMIN,ROLE_USER")
      */
-    @SuppressWarnings("unchecked")
+//    @SuppressWarnings("unchecked")
     public List<String> getRoles(String token) {
         Claims claims = getAllClaims(token);
         Object raw = claims.get("role");
