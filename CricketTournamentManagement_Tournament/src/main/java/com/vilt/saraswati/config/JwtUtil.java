@@ -43,13 +43,12 @@ public class JwtUtil {
     }
 
 //  Validates the token signature and expiration.
-//  @return true if valid (signature ok and not expired), false otherwise
+//  returns true if valid (signature ok and not expired), false otherwise
     public boolean validateToken(String token) {
         try {
             jwtParser.parseClaimsJws(token);
             return true;
         } catch (JwtException | IllegalArgumentException ex) {
-//        	Invalid Token
             return false;
         }
     }
@@ -64,13 +63,7 @@ public class JwtUtil {
         return getAllClaims(token).getSubject();
     }
 
-    /**
-     * Extract roles from the "role" claim.
-     * Accepts:
-     *  - a List<?> (e.g. ["ROLE_ADMIN"])
-     *  - a single String  (e.g. "ROLE_ADMIN" or "ROLE_ADMIN,ROLE_USER")
-     */
-//    @SuppressWarnings("unchecked")
+//  Extract roles from the "role" claim.
     public List<String> getRoles(String token) {
         Claims claims = getAllClaims(token);
         Object raw = claims.get("role");
@@ -93,17 +86,13 @@ public class JwtUtil {
         return List.of(asString);
     }
 
-    /**
-     * Build a Spring Authentication from the token. The authorities are created from the
-     * raw strings returned by getRoles(...) (e.g. "ROLE_ADMIN").
-     */
+//  Build a Spring Authentication from the token. The authorities are created from the
     public Authentication getAuthentication(String token) {
         String username = getUsername(token);
         List<GrantedAuthority> authorities = getRoles(token).stream()
                 .map(SimpleGrantedAuthority::new)
                 .collect(Collectors.toList());
 
-        // principal can be a simple Spring Security User with username + authorities
         User principal = new User(username, "", authorities);
         return new UsernamePasswordAuthenticationToken(principal, token, authorities);
     }
