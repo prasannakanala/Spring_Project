@@ -1,5 +1,7 @@
 package com.vilt.saraswati.controller;
 
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 
 import javax.crypto.interfaces.DHPublicKey;
@@ -31,13 +33,25 @@ import com.vilt.saraswati.service.UserService;
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/user")
+@RequestMapping("/admin")
 //@RequestMapping("/api/admin")
 public class UserController {
 	// not protected
 	@GetMapping
-	public ResponseEntity<String> welcome() {
-		return new ResponseEntity<String>("Welcome to Users", HttpStatus.OK);
+	public ResponseEntity<?> welcome() {
+		
+		HashMap<String, String> endpoints = new LinkedHashMap<>();
+		endpoints.put("Admin DashBoard", "Welcome");
+		endpoints.put("View all Users", "/admin/users");
+        endpoints.put("Get User by id", "/admin/users/{id}");
+        endpoints.put("Get User by Role", "admin/users/{role}");
+        endpoints.put("Delete User by id", "/admin/users/{id}");
+        endpoints.put("Get All tournaments", "/tournaments");
+        endpoints.put("Get tournament by id", "/tournaments/{id}");
+        endpoints.put("Create tournaments", "/tournaments");
+        endpoints.put("Update tournament by id", "/tournaments/{id}");
+        endpoints.put("Delete tournament by id", "/tournaments/{id}");
+		return new ResponseEntity<>(endpoints, HttpStatus.OK);
 	}
 	@Autowired 
     private UserService userService;
@@ -54,13 +68,33 @@ public class UserController {
     public ResponseEntity<UserProfileDto> getUserById(@PathVariable Long id) {
         return ResponseEntity.ok(userService.getUserById(id));
     }
+    
+    
+ // Get user by Role
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/users/role")
+    public ResponseEntity<?> getUserByRole(@RequestParam String role) { // generally return list of users 
+    	if (role == null || role.isBlank()) {
+            return ResponseEntity.badRequest().body("role cannot be empty");
+        }
+    	List<UserProfileDto> users = userService.getUsersByRole(role);
+    	if(users.isEmpty())
+    	{
+    		return ResponseEntity.ok("No "+role+" added yet.");
+    	}
+        return ResponseEntity.ok(users);
+    }
+    
 
     // Update user
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('ORGANISER') and !hasRole('ADMIN')")
     @PutMapping("/users/{id}")
-    public ResponseEntity<UserProfileDto> updateUser(@PathVariable Long id, @RequestBody UpdateUserDto userDto) {
-        return ResponseEntity.ok(userService.updateUser(id, userDto));
+    public ResponseEntity<UserProfileDto> updateUser(@PathVariable Long id,
+                                                     @RequestBody UpdateUserDto userDto,
+                                                     @RequestHeader("Authorization") String token) {
+        return ResponseEntity.ok(userService.updateUser(id, userDto,token));
     }
+
 
     // Delete user
     @PreAuthorize("hasRole('ADMIN')")

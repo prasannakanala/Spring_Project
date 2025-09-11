@@ -22,16 +22,13 @@ public interface UserService{
     User registerUser(@Valid UserRegistrationDto user);
     LoginResponseDto loginUser(LoginDto loginDto);//for authenticating
 
-//    UserDto getUserById(Long id);
-//    void updateUser(Long id, UpdateUserDto dto);
-//    void assignRole(Long id, Role roleName);
-//    void logout(String token);
-//    AuthResponseDto refreshToken(String refreshToken);
+
 //    UserDto getCurrentUser(Authentication authentication);
     
     public List<UserProfileDto> getAllUsers();
+    public List<UserProfileDto> getUsersByRole(String Role);
     public UserProfileDto getUserById(Long id);
-    public UserProfileDto updateUser(Long id, UpdateUserDto userDto);
+    public UserProfileDto updateUser(Long id, UpdateUserDto userDto,String token);
     public void deleteUser(Long id);
 //    public void assignRoleToUser(Long userId, String roleName);
 

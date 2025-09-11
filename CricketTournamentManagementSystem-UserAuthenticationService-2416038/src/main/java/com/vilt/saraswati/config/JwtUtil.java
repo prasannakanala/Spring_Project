@@ -17,6 +17,7 @@ import org.springframework.stereotype.Component;
 import com.vilt.saraswati.dto.LoginDto;
 
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.JwtParser;
 import io.jsonwebtoken.Jwts;
@@ -56,6 +57,7 @@ public class JwtUtil {
 		return Jwts.builder()
 				.setSubject(userDetails.getUsername())
 				.claim("role", roles).setIssuedAt(new Date())
+				.claim("userId", ((UserPrinciple) userDetails).getUserId())
 				.setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60 * 10)) // 10 hours
 				.signWith(secretKey, SignatureAlgorithm.HS256) // secure signing
 				.compact();
@@ -77,14 +79,17 @@ public class JwtUtil {
 		return extractAllClaims(token).getExpiration();
 	}
 
-	public boolean validateToken(String token) {
-	    try {
-	        jwtParser.parseClaimsJws(token);
-	        return true;
-	    } catch (JwtException | IllegalArgumentException ex) {
-	        return false;
-	    }
+	public void validateToken(String token) throws JwtException{
+		jwtParser.parseClaimsJws(token);
 	}
+	
+	public Long extractUserId(String token) {
+	    Claims claims = jwtParser.parseClaimsJws(token)
+	        .getBody();
+
+	    return Long.parseLong(claims.get("userId").toString());
+	}
+
 
 //
 //    public User extractUser(String token) {

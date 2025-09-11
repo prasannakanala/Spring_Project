@@ -30,9 +30,16 @@ public class TournamentController {
 
     // PLAYER, ORGANIZER, ADMIN
     @GetMapping
-    public ResponseEntity<List<TournamentResponseDTO>> getAllTournaments() {
-        return ResponseEntity.ok(tournamentService.getAllTournaments());
+    public ResponseEntity<?> getAllTournaments() {
+        List<TournamentResponseDTO> tournaments = tournamentService.getAllTournaments();
+
+        if (tournaments.isEmpty()) {
+            return ResponseEntity.ok("No tournaments added yet.");
+        }
+
+        return ResponseEntity.ok(tournaments);
     }
+
 
     // PLAYER, ORGANIZER, ADMIN
     @GetMapping("/{id}")
