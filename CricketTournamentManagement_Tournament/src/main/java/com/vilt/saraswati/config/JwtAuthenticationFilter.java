@@ -12,9 +12,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-/**
- * Filter to check Authorization header, validate JWT and set Authentication.
- */
+//Filter to check Authorization header, validate JWT and set Authentication.
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 

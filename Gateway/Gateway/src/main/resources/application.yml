@@ -32,6 +32,26 @@ spring:
                   args:
                     name: teamServiceCB
                     fallbackUri: forward:/fallback/team
+            - id: tournament-service
+              uri: lb://tournament-service
+              predicates:
+                - Path=/tournaments/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: tournamentServiceCB
+                    fallbackUri: forward:/fallback/tournament
+            - id: tournament-service-teams
+              uri: lb://tournament-service
+              predicates:
+                - Path=/tournament-teams/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: tournamentTeamsCB
+                    fallbackUri: forward:/fallback/tournament
+
+
 
 eureka:
   client:
@@ -44,6 +64,18 @@ resilience4j:
   circuitbreaker:
     instances:
       teamServiceCB:
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 3
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 10
+      tournamentServiceCB:
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 3
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 10
+      tournamentTeamsCB:
         failureRateThreshold: 50
         waitDurationInOpenState: 10s
         permittedNumberOfCallsInHalfOpenState: 3

@@ -14,6 +14,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import com.vilt.saraswati.util.JwtUtil;
 
+import io.jsonwebtoken.JwtException;
+
 /**
  * Filter to check Authorization header, validate JWT and set Authentication.
  */
@@ -37,12 +39,25 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         if (header != null && header.startsWith("Bearer ")) {
             String token = header.substring(7);
 
-            if (jwtUtil.validateToken(token)) {
-                Authentication authentication = jwtUtil.getAuthentication(token);
-                SecurityContextHolder.getContext().setAuthentication(authentication);
+            try {
+                if (jwtUtil.validateToken(token)) {
+                    Authentication authentication = jwtUtil.getAuthentication(token);
+                    SecurityContextHolder.getContext().setAuthentication(authentication);
+                } else {
+                    throw new JwtException("Token is not valid");
+                }
+            } catch (JwtException ex) {
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                response.setContentType("application/json");
+                String body = String.format(
+                    "{\"error\": \"Unauthorized\", \"message\": \"%s\"}", ex.getMessage()
+                );
+                response.getWriter().write(body);
+                return;  // Stop further filter chain processing
             }
         }
 
         filterChain.doFilter(request, response);
     }
+
 }
