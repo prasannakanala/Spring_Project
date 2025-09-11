@@ -3,6 +3,7 @@ package com.vilt.saraswati.exception;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -11,9 +12,38 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import feign.FeignException;
+
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+	
+//	 @ExceptionHandler(FeignException.class)
+//	    public ResponseEntity<?> handleFeignException(FeignException ex) {
+//	        int status = ex.status();
+//	        String message = ex.contentUTF8();
+//
+//	        return ResponseEntity.status(status).body("Feign error: " + message);
+//	    }
+	
+	@ExceptionHandler(FeignException.class)
+	public ResponseEntity<?> handleFeignException(FeignException ex) {
+	    int status = ex.status();
+	    String message = ex.contentUTF8();
+
+	    if (status < 100) {
+	        // Feign couldn't even talk to the service
+	        return ResponseEntity
+	                .status(HttpStatus.SERVICE_UNAVAILABLE)  // 503
+	                .body("Feign error: Service unavailable. Root cause: " + ex.getMessage());
+	    }
+
+	    return ResponseEntity.status(status)
+	            .body("Feign error: " + (message.isBlank() ? ex.getMessage() : message));
+	}
+
+	 
+	 
 	//already existed username
     @ExceptionHandler(UserAlreadyExistsException.class)
     public ResponseEntity<ErrorResponse> handleUserExists(UserAlreadyExistsException ex) {
@@ -41,6 +71,13 @@ public class GlobalExceptionHandler {
                              .body(Map.of("message", "Incorrect username or password"));
     }
 
+    
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ErrorResponse> handleAccessDenied(AccessDeniedException ex) {
+        ErrorResponse error = new ErrorResponse(LocalDateTime.now(), ex.getMessage(), HttpStatus.FORBIDDEN.value());
+        return new ResponseEntity<>(error, HttpStatus.FORBIDDEN);
+    }
+    
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleGeneric(Exception ex) {
         ErrorResponse error = new ErrorResponse(LocalDateTime.now(), "Internal server error", HttpStatus.INTERNAL_SERVER_ERROR.value());

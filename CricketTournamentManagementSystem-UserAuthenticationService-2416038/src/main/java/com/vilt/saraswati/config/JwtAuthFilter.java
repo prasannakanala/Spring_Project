@@ -17,6 +17,8 @@ import com.vilt.saraswati.repository.UserRepository;
 import com.vilt.saraswati.service.AuthUserDetailsServiceImpl;
 import com.vilt.saraswati.service.UserService;
 
+import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -38,21 +40,32 @@ public class JwtAuthFilter extends OncePerRequestFilter {//only once for each re
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,FilterChain filterChain) throws ServletException, IOException {
             String token = jwtUtil.extractToken(request);
-            if (token != null && jwtUtil.validateToken(token))
-            {
-                String username = jwtUtil.extractUsername(token);
-                UserDetails user = authUserDetailsService.loadUserByUsername(username);
-                if (user != null)
-                {
-                    UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
-                        user, null, user.getAuthorities());
-                    auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                    
-                  //Without this step, every request would be treated as unauthenticated.
-                    SecurityContextHolder.getContext().setAuthentication(auth);
-                }
-            }
-            filterChain.doFilter(request,response);//call the next filter in sequence
+            try{
+	            if (token != null  )
+	            {
+	            	jwtUtil.validateToken(token);
+	                String username = jwtUtil.extractUsername(token);
+	                UserDetails user = authUserDetailsService.loadUserByUsername(username);
+	                if (user != null)
+	                {
+	                    UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
+	                        user, null, user.getAuthorities());
+	                    auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+	                    
+	                  //Without this step, every request would be treated as unauthenticated.
+	                    SecurityContextHolder.getContext().setAuthentication(auth);
+	                }
+	            }
+	            filterChain.doFilter(request,response);//call the next filter in sequence
+        } catch (ExpiredJwtException ex) {
+            request.setAttribute("exception", ex);
+            SecurityContextHolder.clearContext();
+            throw new ServletException("Token expired", ex);
+        } catch (JwtException ex) {
+            request.setAttribute("exception", ex);
+            SecurityContextHolder.clearContext();
+            throw new ServletException("Invalid token", ex);
         }
+    }
 }
 

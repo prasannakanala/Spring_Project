@@ -42,6 +42,8 @@ resilience4j:
         waitDurationInOpenState: 10s
         permittedNumberOfCallsInHalfOpenState: 3
 
+
 jwt:
  secret: mysuperlong_secretkey_for_jwt2416038
+
 

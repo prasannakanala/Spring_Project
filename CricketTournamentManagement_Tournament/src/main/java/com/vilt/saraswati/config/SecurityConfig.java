@@ -28,8 +28,8 @@ public class SecurityConfig {
                 //Tournaments
                 .requestMatchers(HttpMethod.GET, "/tournaments/**").hasAnyRole("ADMIN", "ORGANISER", "PLAYER")
                 .requestMatchers(HttpMethod.POST, "/tournaments/**").hasAnyRole("ADMIN", "ORGANISER")
+                .requestMatchers(HttpMethod.PUT, "/tournaments/*/status/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/tournaments/**").hasAnyRole("ADMIN", "ORGANISER")
-                .requestMatchers(HttpMethod.DELETE, "/tournaments/**").hasAnyRole("ADMIN", "ORGANISER")
 
                 //Tournament Teams
                 .requestMatchers(HttpMethod.GET, "/tournament-teams/**").hasAnyRole("ADMIN", "ORGANISER", "PLAYER")
@@ -42,6 +42,9 @@ public class SecurityConfig {
                 // Any other request → must be authenticated
                 .anyRequest().authenticated()
             )
+            .exceptionHandling(ex -> ex
+                    .accessDeniedHandler(new CustomAccessDeniedHandler())
+                )
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();

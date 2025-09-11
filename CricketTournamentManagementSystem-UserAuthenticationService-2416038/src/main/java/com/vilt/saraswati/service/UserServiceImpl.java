@@ -13,6 +13,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.RequestHeader;
 
 import com.vilt.saraswati.config.JwtUtil;
 import com.vilt.saraswati.config.UserPrinciple;
@@ -22,6 +23,7 @@ import com.vilt.saraswati.dto.UpdateUserDto;
 import com.vilt.saraswati.dto.UserDto;
 import com.vilt.saraswati.dto.UserProfileDto;
 import com.vilt.saraswati.dto.UserRegistrationDto;
+import com.vilt.saraswati.exception.AccessDeniedException;
 import com.vilt.saraswati.exception.UserAlreadyExistsException;
 import com.vilt.saraswati.exception.UserNotFoundException;
 import com.vilt.saraswati.model.Role;
@@ -101,15 +103,37 @@ public class UserServiceImpl implements UserService {
 
     //  Update user
     @Override
-    public UserProfileDto updateUser(Long id, UpdateUserDto dto) {
-        User user = userRepository.findById(id)
+    public UserProfileDto updateUser(Long id, UpdateUserDto dto,
+    		@RequestHeader("Authorization") String token) {
+        User existingUser = userRepository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + id));
+        
+        Long userIdFromToken = jwtUtil.extractUserId(token.replace("Bearer ", "").trim());
 
-        user.setUsername(dto.getUsername());
-        user.setEmail(dto.getEmail());
-        user.setPassword(passwordEncoder.encode(dto.getPassword()));
 
-        User updated = userRepository.save(user);
+        if (!existingUser.getId().equals(userIdFromToken) ){
+            throw new AccessDeniedException("You cannot update another user's profile");
+        }
+        
+        
+        if (dto.getUsername() != null && dto.getUsername().equals(existingUser.getUsername())) {
+            throw new IllegalArgumentException("New username cannot be the same as the old one");
+        }
+
+        if (dto.getEmail() != null && dto.getEmail().equals(existingUser.getEmail())) {
+            throw new IllegalArgumentException("New email cannot be the same as the old one");
+        }
+
+        if (dto.getPassword() != null && dto.getPassword().equals(existingUser.getPassword())) {
+            throw new IllegalArgumentException("New password cannot be the same as the old one");
+        }
+
+        // Update only changed fields
+        if (dto.getUsername() != null) existingUser.setUsername(dto.getUsername());
+        if (dto.getEmail() != null) existingUser.setEmail(dto.getEmail());
+        if (dto.getPassword() != null) existingUser.setPassword(dto.getPassword());
+        
+        User updated = userRepository.save(existingUser);
         return convertToProfileDto(updated);
     }
 
@@ -134,6 +158,8 @@ public class UserServiceImpl implements UserService {
 //        userRepository.save(user);
 //    }
 
+    
+    
     //  Converting Entity to ProfileDTO bcz we dont need all info 
     private UserProfileDto convertToProfileDto(User user) {
         UserProfileDto dto = new UserProfileDto();
@@ -143,6 +169,27 @@ public class UserServiceImpl implements UserService {
         dto.setRole(user.getRole().name());
         return dto;
     }
+
+
+	@Override
+	public List<UserProfileDto> getUsersByRole(String role) {
+		
+		Role roleEnum;
+	    try {
+	        roleEnum = Role.valueOf(role.toUpperCase());
+	    } catch (IllegalArgumentException e) {
+	        throw new IllegalArgumentException("Invalid role: must be player or organiser");
+	    }
+		
+	    List<User> users = userRepository.findByRole(roleEnum);
+	    
+	    List<UserProfileDto> res = users.stream()
+	    						   .map(u -> convertToProfileDto(u))
+	    						   .collect(Collectors.toList());
+		
+		// TODO Auto-generated method stub
+		return res;
+	}
     
 }
 

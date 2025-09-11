@@ -16,11 +16,15 @@ import lombok.Setter;
 public class UserRegistrationDto{
 
     @NotNull
-    @Size(min = 8, max = 20)
+    @Size(min = 6, max = 20,message = "Username should have min 6 charecters and max 20 characters")
     private String username;
 
     @Email
-    @NotNull
+    @NotNull(message = "Email cannot be null")
+    @Pattern(
+    		  regexp = "^[A-Za-z0-9._%+-]+@gmail\\.com$",
+    		  message = "Email must end with @gmail.com"
+    		)
     private String email;
 
     @NotNull

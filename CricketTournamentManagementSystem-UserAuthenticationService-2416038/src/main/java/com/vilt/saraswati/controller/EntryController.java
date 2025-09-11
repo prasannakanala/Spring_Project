@@ -19,7 +19,7 @@ public class EntryController {
 	public ResponseEntity<?> showView()
 	{
 		
-		HashMap<String, String> endpoints = new HashMap<>();
+		HashMap<String, String> endpoints = new LinkedHashMap<>();
 		endpoints.put("Welcome To Cricket Tournament Management", "");
 		endpoints.put("Register", "/auth/register");
         endpoints.put("Login", "/auth/login");

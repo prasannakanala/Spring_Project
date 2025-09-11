@@ -8,6 +8,8 @@ import java.util.Set;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -38,6 +40,10 @@ public class Tournament {
     private LocalDate startDate;
     private LocalDate endDate;
     private String location;
+    private String organizerUserName;
+    
+    @Enumerated(EnumType.STRING)
+    private TournamentStatus status = TournamentStatus.SCHEDULED;
 
     @Column(updatable = false)
     private LocalDateTime createdAt;

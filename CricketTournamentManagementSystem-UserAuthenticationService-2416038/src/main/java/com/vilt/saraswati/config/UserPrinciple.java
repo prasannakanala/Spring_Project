@@ -26,6 +26,11 @@ public class UserPrinciple implements UserDetails {
     	return List.of(() -> "ROLE_" + user.getRole()); // Prefix roles with "ROLE_
         //return List.of(new SimpleGrantedAuthority(.getRole()));
     }
+    
+    public long getUserId()
+    {
+    	return user.getId();
+    }
 
     @Override
     public String getPassword() {
