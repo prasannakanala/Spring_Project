@@ -45,9 +45,5 @@ public class TeamController {
         return teamService.getTeam(teamId);
     }
 
-    // Fetch team stats
-    @GetMapping("/{teamId}/stats")
-    public TeamStatsDto getTeamStats(@PathVariable Long teamId) {
-        return teamService.getTeamStats(teamId);
-    }
+   
 }

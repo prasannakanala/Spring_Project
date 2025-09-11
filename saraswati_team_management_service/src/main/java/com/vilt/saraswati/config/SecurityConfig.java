@@ -26,13 +26,13 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
             .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                // 🎯 Teams accessible by PLAYER or ORGANIZER
-                .requestMatchers("/api/teams/**").hasAnyRole("PLAYER", "ORGANIZER")
+                //  Teams accessible by PLAYER or ORGANIZER
+                .requestMatchers("/api/teams/**").hasAnyRole("PLAYER", "ORGANISER")
                 
-                // 🎯 Organizer team APIs accessible only by ORGANIZER
-                .requestMatchers("/api/organizer/team/**").hasRole("ORGANIZER")
+                //  Organizer team APIs accessible only by ORGANIZER
+                .requestMatchers("/api/organizer/teams/**").hasRole("ORGANISER")
                 
-                // 🎯 Auth APIs open for all
+                //  Auth APIs open for all
                 .requestMatchers("/auth/**").permitAll()
 
                 // Any other request must be authenticated
