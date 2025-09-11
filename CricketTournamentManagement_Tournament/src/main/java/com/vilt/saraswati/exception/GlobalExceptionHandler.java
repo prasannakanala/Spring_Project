@@ -29,6 +29,14 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(response, HttpStatus.CONFLICT);
     }
     
+    @ExceptionHandler(CancelledTournamentException.class)
+    public ResponseEntity<Map<String, String>> handleCancelledTournament(CancelledTournamentException ex) {
+        Map<String, String> response = new HashMap<>();
+        response.put("error", "Cannot change Status");
+        response.put("message", ex.getMessage());
+        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+    }
+    
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<String> handleMethodNotSupported(HttpRequestMethodNotSupportedException ex) {
         String message = "Incorrect request method. Supported method(s): " + ex.getSupportedHttpMethods();

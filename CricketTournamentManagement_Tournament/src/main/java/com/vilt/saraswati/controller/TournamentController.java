@@ -1,10 +1,10 @@
 package com.vilt.saraswati.controller;
 
+import java.nio.file.AccessDeniedException;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.vilt.saraswati.dto.TournamentRequestDTO;
 import com.vilt.saraswati.dto.TournamentResponseDTO;
 import com.vilt.saraswati.dto.TournamentUpdateDTO;
+import com.vilt.saraswati.model.Tournament;
+import com.vilt.saraswati.model.TournamentStatus;
 import com.vilt.saraswati.service.TournamentService;
 
 import jakarta.validation.Valid;
@@ -53,7 +55,7 @@ public class TournamentController {
     @PutMapping("/{id}")
     public ResponseEntity<?> updateTournament(
             @PathVariable Long id,
-            @Valid @RequestBody TournamentUpdateDTO dto) {
+            @Valid @RequestBody TournamentUpdateDTO dto) throws AccessDeniedException {
     	
     	if(dto.endDate().isBefore(dto.startDate())) {
     		return ResponseEntity.badRequest().body("End Date cannot be before start date");
@@ -61,9 +63,13 @@ public class TournamentController {
         return ResponseEntity.ok(tournamentService.updateTournament(id, dto));
     }
 
-    // ORGANIZER, ADMIN
-    @DeleteMapping("/{id}")
-    public ResponseEntity<String> deleteTournament(@PathVariable Long id) {
-        return ResponseEntity.ok(tournamentService.deleteTournament(id));
+    //ADMIN
+    @PutMapping("/{id}/status/{status}")
+    public ResponseEntity<TournamentResponseDTO> updateStatus(
+            @PathVariable Long id,
+            @PathVariable TournamentStatus status) {
+
+        TournamentResponseDTO updated = tournamentService.updateTournamentStatus(id, status);
+        return ResponseEntity.ok(updated);
     }
 }

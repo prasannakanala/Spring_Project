@@ -57,7 +57,9 @@ public class TournamentTeamController {
                                 t.getName(),
                                 t.getStartDate(),
                                 t.getEndDate(),
-                                t.getLocation()
+                                t.getLocation(),
+                                t.getOrganizerUserName(),
+                                t.getStatus()
                         ))
                         .toList()
         );
