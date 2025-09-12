@@ -25,6 +25,7 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
             .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
+                
                 //Tournaments
                 .requestMatchers(HttpMethod.GET, "/tournaments/**").hasAnyRole("ADMIN", "ORGANISER", "PLAYER")
                 .requestMatchers(HttpMethod.POST, "/tournaments/**").hasAnyRole("ADMIN", "ORGANISER")
@@ -39,7 +40,6 @@ public class SecurityConfig {
                 //Eureka/Actuator endpoints (health checks)
                 .requestMatchers("/actuator/**", "/eureka/**").permitAll()
 
-                // Any other request → must be authenticated
                 .anyRequest().authenticated()
             )
             .exceptionHandling(ex -> ex
