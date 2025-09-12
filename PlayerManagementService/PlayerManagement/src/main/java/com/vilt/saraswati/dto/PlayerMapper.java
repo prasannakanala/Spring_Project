@@ -15,7 +15,7 @@ public class PlayerMapper {
                 .dateOfBirth(player.getDateOfBirth())
                 .skillLevel(player.getSkillLevel())
                 .preferredPosition(player.getPreferredPosition())
-                .teamId(player.getTeamId())
+                //.teamId(player.getTeamId())
                 .build();
     }
 
@@ -29,7 +29,7 @@ public class PlayerMapper {
         player.setDateOfBirth(dto.getDateOfBirth());
         player.setSkillLevel(dto.getSkillLevel());
         player.setPreferredPosition(dto.getPreferredPosition());
-        player.setTeamId(dto.getTeamId());
+        //player.setTeamId(dto.getTeamId());
         return player;
     }
 }

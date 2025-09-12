@@ -1,6 +1,6 @@
 package com.vilt.saraswati.exception;
 
-<<<<<<< HEAD
+//<<<<<<< HEAD
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
@@ -8,8 +8,8 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
-=======
->>>>>>> 5160205db44dfca78e3fb63c072e04fdec9cf780
+//=======
+//>>>>>>> 5160205db44dfca78e3fb63c072e04fdec9cf780
 import java.util.HashMap;
 import java.util.Map;
 

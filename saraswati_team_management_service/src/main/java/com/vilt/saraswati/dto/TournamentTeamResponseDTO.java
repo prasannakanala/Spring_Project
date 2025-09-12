@@ -12,5 +12,4 @@ import lombok.NoArgsConstructor;
 public class TournamentTeamResponseDTO {
     private Long tournamentId;
     private Long teamId;
-    private String teamName;
 }

@@ -44,6 +44,6 @@ resilience4j:
 
 
 jwt:
- secret: mysuperlong_secretkey_for_jwt2416038
+ secret: my-super-long-secret-key-at-least-256-bits-long
 
 

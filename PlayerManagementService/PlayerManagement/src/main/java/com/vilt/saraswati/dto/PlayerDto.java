@@ -36,5 +36,5 @@ public class PlayerDto {
 
     private String preferredPosition;
 
-    private int teamId;
+    //private int teamId;
 }

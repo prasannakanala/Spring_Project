@@ -19,7 +19,7 @@ public interface TeamService {
     TeamStatsDto getTeamStats(Long teamId);
 
     TeamDto createTeam(TeamDto teamDto);
-    TeamDto updateTeam(Long teamId, TeamRequest req); // ✅ must return TeamDto
+    //TeamDto updateTeam(Long teamId, TeamRequest req); //  must return TeamDto
     void deleteTeam(Long teamId);
 
     TeamDto addPlayer(Long teamId, Long playerId);

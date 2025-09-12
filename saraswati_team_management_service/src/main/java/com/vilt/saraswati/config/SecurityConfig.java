@@ -20,28 +20,29 @@ public class SecurityConfig {
       this.jwtAuthenticationFilter = jwtAuthenticationFilter;
   }
 
-    @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        http
-            .csrf(csrf -> csrf.disable())
-            .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .authorizeHttpRequests(auth -> auth
-                //  Teams accessible by PLAYER or ORGANIZER
-                .requestMatchers("/api/teams/**").hasAnyRole("PLAYER", "ORGANISER")
-                
-                //  Organizer team APIs accessible only by ORGANIZER
-                .requestMatchers("/api/organizer/teams/**").hasRole("ORGANISER")
-                
-                //  Auth APIs open for all
-                .requestMatchers("/auth/**").permitAll()
+ @Bean
+ public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+     http
+         .csrf(csrf -> csrf.disable())
+         .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+         .authorizeHttpRequests(auth -> auth
+             // Teams accessible by PLAYER or ORGANISER
+             .requestMatchers("/api/teams/**").hasAnyAuthority("ROLE_PLAYER", "ROLE_ORGANISER")
+             
+             // Organizer team APIs accessible only by ORGANISER
+             .requestMatchers("/api/organizer/teams/**").hasAuthority("ROLE_ORGANISER")
+             
+             // Auth APIs open for all
+             .requestMatchers("/auth/**").permitAll()
 
-                // Any other request must be authenticated
-                .anyRequest().authenticated()
-            )
-            .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+             // Any other request must be authenticated
+             .anyRequest().authenticated()
+         )
+         .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
-        return http.build();
-    }
+     return http.build();
+ }
+
 
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration authConfig) throws Exception {

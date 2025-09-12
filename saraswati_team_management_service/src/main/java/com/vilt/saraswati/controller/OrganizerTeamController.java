@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import com.vilt.saraswati.dto.AddPlayerRequest;
 import com.vilt.saraswati.dto.TeamDto;
 //import com.vilt.saraswati.dto.TeamRegistrationDto;
 //import com.vilt.saraswati.dto.TeamRegistrationRequest;
@@ -46,10 +47,14 @@ public class OrganizerTeamController {
 
 
     // Add a player to team
-    @PostMapping("/{teamId}")
-    public TeamDto addPlayer(@PathVariable Long teamId, @RequestParam Long playerId) {
-        return teamService.addPlayer(teamId, playerId);
+ // Add a player to team
+    @PostMapping("/{teamId}/player")
+    public TeamDto addPlayer(
+            @PathVariable Long teamId,
+            @Valid @RequestBody AddPlayerRequest request) {
+        return teamService.addPlayer(teamId, request.getPlayerId());
     }
+
 
     // Remove a player from team
     @DeleteMapping("/{teamId}/{playerId}")

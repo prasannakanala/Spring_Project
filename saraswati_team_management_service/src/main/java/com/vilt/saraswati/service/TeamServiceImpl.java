@@ -2,7 +2,9 @@ package com.vilt.saraswati.service;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.vilt.saraswati.client.PlayerClient;
 import com.vilt.saraswati.client.TournamentFeignClient;
+import com.vilt.saraswati.dto.PlayerDto;
 //import com.vilt.saraswati.client.TournamentFeignClient;
 import com.vilt.saraswati.dto.TeamDto;
 //import com.vilt.saraswati.dto.TeamRegistrationDto;
@@ -35,14 +37,16 @@ public class TeamServiceImpl implements TeamService {
     private final ObjectMapper mapper = new ObjectMapper();
    
     private final TournamentFeignClient tournamentFeignClient;
+    private final PlayerClient playerClient;
     public TeamServiceImpl(TeamRepository teamRepo,
                            OrganizerRepository organizerRepo,
-                           TournamentFeignClient tournamentFeignClient
-                           
+                           TournamentFeignClient tournamentFeignClient,
+                           PlayerClient playerClient
                            ) {
         this.teamRepo = teamRepo;
         this.organizerRepo = organizerRepo;
 		this.tournamentFeignClient = tournamentFeignClient;
+		this.playerClient = playerClient;
        
 		
 		
@@ -68,24 +72,28 @@ public class TeamServiceImpl implements TeamService {
 
 
     // ---------- Reads ----------
+    //get all the teams and its details its convert each team entity to the teamDto 
+    //by using toDto method to get the data of that format
     @Override
     @Transactional(readOnly = true)
     public List<TeamDto> getAllTeams() {
         return teamRepo.findAll().stream().map(this::toDto).toList();
     }
-
+    
+    	
+    //it gets the team from id and converts to dto and prints thats team.
     @Override
     @Transactional(readOnly = true)
     public TeamDto getTeam(Long teamId) {
         Team t = teamRepo.findById(teamId)
                 .orElseThrow(() -> new ResourceNotFoundException("Team with id " + teamId + " is not found"));
-        return toDto(t);
+        return toDto(t); //using helper method converts to dto
     }
 
     @Override
     @Transactional(readOnly = true)
     public TeamStatsDto getTeamStats(Long teamId) {
-        Team t = findTeam(teamId);
+        Team t = findTeam(teamId); //helper method to get the team by its id
         return TeamStatsDto.builder()
                 .teamId(t.getTeamId())
                 .matchesPlayed(t.getMatchesPlayed())
@@ -100,17 +108,37 @@ public class TeamServiceImpl implements TeamService {
         Organizer organizer = organizerRepo.findById(req.getOrganizerId())
                 .orElseThrow(() -> new ResourceNotFoundException("Organizer not found: " + req.getOrganizerId()));
 
-        // handle players
-        String playersJson = writePlayers(
-                req.getPlayers() != null ? req.getPlayers() : new ArrayList<>()
-        );
+        String captainName = null;
+
+        List<TeamDto.PlayerLite> playersList = req.getPlayers() != null ? new ArrayList<>(req.getPlayers()) : new ArrayList<>();
+
+        // Validate captain exists and fetch captain name
+        if (req.getCaptainId() != null) {
+            ResponseEntity<PlayerDto> captainResponse = playerClient.getPlayer(req.getCaptainId());
+            if (!captainResponse.getStatusCode().is2xxSuccessful() || captainResponse.getBody() == null) {
+                throw new ResourceNotFoundException("Captain with id " + req.getCaptainId() + " not found");
+            }
+
+            PlayerDto captain = captainResponse.getBody();
+            captainName = captain.getName();  // Set captain name from PlayerDto
+
+            // Ensure captain is in the players list
+            boolean captainAlreadyInPlayers = playersList.stream()
+                    .anyMatch(p -> p.getPlayerId().equals(req.getCaptainId()));
+
+            if (!captainAlreadyInPlayers) {
+                playersList.add(new TeamDto.PlayerLite(req.getCaptainId(), captainName, "ACTIVE"));
+            }
+        }
+
+        String playersJson = writePlayers(playersList);
 
         Team t = Team.builder()
                 .name(req.getName())
                 .logo(req.getLogo())
                 .captainId(req.getCaptainId())
-                .captainName(req.getCaptainId() != null ? "Captain_" + req.getCaptainId() : null)
-                .players(playersJson)   // ✅ save players
+                .captainName(captainName)  // Set actual captain name
+                .players(playersJson)
                 .organizer(organizer)
                 .matchesPlayed(0)
                 .wins(0)
@@ -121,20 +149,21 @@ public class TeamServiceImpl implements TeamService {
     }
 
 
-    @Override
-    public TeamDto updateTeam(Long teamId, TeamRequest req) {
-        Team t = findTeam(teamId);
 
-        if (req.getName() != null) t.setName(req.getName());
-        if (req.getLogo() != null) t.setLogo(req.getLogo());
-
-        if (req.getCaptainId() != null) {
-            t.setCaptainId(req.getCaptainId());
-            t.setCaptainName("Captain_" + req.getCaptainId()); // stub
-        }
-
-        return toDto(t); // ✅ return TeamDto, not TeamRequest
-    }
+//    @Override
+//    public TeamDto updateTeam(Long teamId, TeamRequest req) {
+//        Team t = findTeam(teamId);
+//
+//        if (req.getName() != null) t.setName(req.getName());
+//        if (req.getLogo() != null) t.setLogo(req.getLogo());
+//
+//        if (req.getCaptainId() != null) {
+//            t.setCaptainId(req.getCaptainId());
+//            t.setCaptainName("Captain_" + req.getCaptainId()); // stub
+//        }
+//
+//        return toDto(t); // ✅ return TeamDto, not TeamRequest
+//    }
 
 //   @Override
     public void deleteTeam(Long teamId) {
@@ -149,47 +178,84 @@ public class TeamServiceImpl implements TeamService {
         Team t = teamRepo.findById(teamId)
                 .orElseThrow(() -> new ResourceNotFoundException("Team with id " + teamId + " is not found"));
 
-        List<TeamDto.PlayerLite> list = readPlayers(t.getPlayers());
-        boolean exists = list.stream().anyMatch(p -> p.getPlayerId().equals(playerId));
-        if (exists) {
-            throw new ResourceNotFoundException("Player with id " + playerId + " already exists in team " + teamId);
+        // Fetch player details via Feign Client
+        ResponseEntity<PlayerDto> playerResponse = playerClient.getPlayer(playerId);
+
+        if (!playerResponse.getStatusCode().is2xxSuccessful() || playerResponse.getBody() == null) {
+            throw new ResourceNotFoundException("Player with id " + playerId + " not found in Player Management Service");
         }
 
-        list.add(new TeamDto.PlayerLite(playerId, "Player_" + playerId, "ACTIVE"));
+        PlayerDto player = playerResponse.getBody();
+        String playerName = player.getName();
+
+        List<TeamDto.PlayerLite> list = readPlayers(t.getPlayers());
+        boolean exists = list.stream().anyMatch(p -> p.getPlayerId().equals(playerId));
+
+        if (exists) {
+            throw new InvalidOperationException("Player with id " + playerId + " already exists in the team");
+        }
+
+        list.add(new TeamDto.PlayerLite(playerId, playerName, "ACTIVE"));
         t.setPlayers(writePlayers(list));
+
         return toDto(teamRepo.save(t));
     }
+
+
 
     @Override
     public TeamDto removePlayer(Long teamId, Long playerId) {
         Team t = findTeam(teamId);
         List<TeamDto.PlayerLite> list = readPlayers(t.getPlayers());
+
+        // Check if player exists
+        boolean playerExists = list.stream()
+                .anyMatch(pl -> Objects.equals(pl.getPlayerId(), playerId));
+        if (!playerExists) {
+            throw new ResourceNotFoundException("Player with id " + playerId + " not found in team " + teamId);
+        }
+
+        // Remove player
         list.removeIf(pl -> Objects.equals(pl.getPlayerId(), playerId));
         t.setPlayers(writePlayers(list));
 
+        // Update captain if removed
         if (Objects.equals(t.getCaptainId(), playerId)) {
             t.setCaptainId(null);
             t.setCaptainName(null);
         }
+
         return toDto(t);
     }
+
 
     @Override
     public TeamDto changeCaptain(Long teamId, Long captainId) {
         Team t = findTeam(teamId);
 
+        // Fetch player details via Feign Client
+        ResponseEntity<PlayerDto> captainResponse = playerClient.getPlayer(captainId);
+        if (!captainResponse.getStatusCode().is2xxSuccessful() || captainResponse.getBody() == null) {
+            throw new ResourceNotFoundException("Captain with id " + captainId + " not found in Player Service");
+        }
+
+        PlayerDto captain = captainResponse.getBody();
+        String captainName = captain.getName();
+
         List<TeamDto.PlayerLite> list = readPlayers(t.getPlayers());
         boolean inRoster = list.stream().anyMatch(pl -> Objects.equals(pl.getPlayerId(), captainId));
+
         if (!inRoster) {
-            list.add(new TeamDto.PlayerLite(captainId, "Player_" + captainId, "ACTIVE"));
+            list.add(new TeamDto.PlayerLite(captainId, captainName, "ACTIVE"));
             t.setPlayers(writePlayers(list));
         }
 
         t.setCaptainId(captainId);
-        t.setCaptainName("Captain_" + captainId); // stub
-        return toDto(t);
+        t.setCaptainName(captainName);
+
+        return toDto(teamRepo.save(t));
     }
-    
+
     @Override
     public TeamStatsDto updateTeamStats(Long teamId, TeamStatsDto statsRequest) {
         Team team = teamRepo.findById(teamId)
