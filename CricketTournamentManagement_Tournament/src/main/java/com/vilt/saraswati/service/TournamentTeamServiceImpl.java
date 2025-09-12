@@ -1,8 +1,11 @@
 package com.vilt.saraswati.service;
 
+import java.nio.file.AccessDeniedException;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import com.vilt.saraswati.client.TeamClient;
@@ -28,9 +31,14 @@ public class TournamentTeamServiceImpl implements TournamentTeamService {
     private final TeamClient teamClient;
 
     @Override
-    public TournamentTeamResponseDTO addTeamToTournament(TournamentTeamRequestDTO dto) {
+    public TournamentTeamResponseDTO addTeamToTournament(TournamentTeamRequestDTO dto) throws AccessDeniedException {
         Tournament tournament = tournamentRepository.findById(dto.tournamentId())
                 .orElseThrow(() -> new TournamentNotFoundException(dto.tournamentId()));
+        
+    	String name = getLoggedInUsername();
+        if (!tournament.getOrganizerUserName().equals(name)) {
+            throw new AccessDeniedException("You are not authorized to add teams to this tournament");
+        }
         
         try {
             teamClient.getTeamById(dto.teamId());
@@ -89,5 +97,10 @@ public class TournamentTeamServiceImpl implements TournamentTeamService {
         return tournamentTeams.stream()
                 .map(TournamentTeam::getTournament)
                 .toList();
+    }
+    
+    private String getLoggedInUsername() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication.getName();
     }
 }
