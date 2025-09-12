@@ -39,6 +39,15 @@ public class JwtAuthFilter extends OncePerRequestFilter {//only once for each re
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,FilterChain filterChain) throws ServletException, IOException {
+    	
+    	String path = request.getServletPath();
+    	if (path.equals("/auth") ||  path.equals("/auth/login") || path.equals("/auth/register")) {
+    	    filterChain.doFilter(request, response);
+    	    return;
+    	}
+
+
+    	
             String token = jwtUtil.extractToken(request);
             try{
 	            if (token != null  )

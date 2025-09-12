@@ -11,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -57,7 +58,6 @@ public class UserController {
     private UserService userService;
 
     // Get all users
-	@PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/users")
     public ResponseEntity<List<UserProfileDto>> getAllUsers() {
         return ResponseEntity.ok(userService.getAllUsers());
@@ -69,9 +69,9 @@ public class UserController {
         return ResponseEntity.ok(userService.getUserById(id));
     }
     
+   
     
  // Get user by Role
-    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/users/role")
     public ResponseEntity<?> getUserByRole(@RequestParam String role) { // generally return list of users 
     	if (role == null || role.isBlank()) {
@@ -87,7 +87,6 @@ public class UserController {
     
 
     // Update user
-    @PreAuthorize("hasRole('ORGANISER') and !hasRole('ADMIN')")
     @PutMapping("/users/{id}")
     public ResponseEntity<UserProfileDto> updateUser(@PathVariable Long id,
                                                      @RequestBody UpdateUserDto userDto,
@@ -97,7 +96,6 @@ public class UserController {
 
 
     // Delete user
-    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/users/{id}")
     public ResponseEntity<String> deleteUser(@PathVariable Long id) {
         userService.deleteUser(id);

@@ -39,14 +39,22 @@ public class SecurityConfig {
 	        .csrf(csrf -> csrf.disable())
 	        .exceptionHandling(e -> e.authenticationEntryPoint(jwtAuthenticationEntryPoint))
 	        .authorizeHttpRequests(auth -> auth
-	        	    .requestMatchers("/").permitAll()
-	        	    .requestMatchers("/auth/**", "/admin").permitAll()
-	        	    // Organiser can update a user by ID
-	        	    .requestMatchers(HttpMethod.PUT, "/admin/users/**").hasAnyRole("ORGANISER","PLAYER")
-	        	    // Admin can only GET or DELETE users
-	        	    .requestMatchers(HttpMethod.GET, "/admin/users/**").hasRole("ADMIN")
-	        	    .requestMatchers(HttpMethod.DELETE, "/admin/users/**").hasRole("ADMIN")
-	        	    .anyRequest().authenticated()
+	        		// Public endpoints
+	                .requestMatchers(HttpMethod.GET, "/auth").permitAll()
+	                .requestMatchers(HttpMethod.POST, "/auth/register").permitAll()
+	                .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
+
+	                // Profile -> only for logged-in users with role ADMIN, ORGANISER, PLAYER
+	                .requestMatchers(HttpMethod.GET, "/auth/users/profile")
+	                    .hasAnyAuthority("ROLE_ADMIN", "ROLE_ORGANISER", "ROLE_PLAYER")
+
+	                // Admin APIs
+	                .requestMatchers(HttpMethod.GET, "/admin/**").hasRole("ADMIN")
+	                .requestMatchers(HttpMethod.DELETE, "/admin/**").hasRole("ADMIN")
+	                .requestMatchers(HttpMethod.PUT, "/admin/users/**").hasAnyRole("ORGANISER", "PLAYER")
+
+	                // any other request needs authentication
+	                .anyRequest().authenticated()
 	        	)
 
 	        .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);

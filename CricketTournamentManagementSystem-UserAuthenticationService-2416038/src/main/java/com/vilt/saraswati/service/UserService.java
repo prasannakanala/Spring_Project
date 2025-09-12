@@ -23,7 +23,7 @@ public interface UserService{
     LoginResponseDto loginUser(LoginDto loginDto);//for authenticating
 
 
-//    UserDto getCurrentUser(Authentication authentication);
+    UserProfileDto getCurrentUser(Authentication authentication);
     
     public List<UserProfileDto> getAllUsers();
     public List<UserProfileDto> getUsersByRole(String Role);

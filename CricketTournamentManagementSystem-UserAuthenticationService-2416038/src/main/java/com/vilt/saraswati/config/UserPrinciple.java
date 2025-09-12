@@ -27,7 +27,11 @@ public class UserPrinciple implements UserDetails {
         //return List.of(new SimpleGrantedAuthority(.getRole()));
     }
     
-    public long getUserId()
+    public User getUser() {
+		return user;
+	}
+
+	public long getUserId()
     {
     	return user.getId();
     }
