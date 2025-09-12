@@ -1,57 +1,81 @@
 server:
-  port: 8080
+  port: 8085
 
 spring:
   application:
     name: api-gateway
+
   cloud:
     gateway:
-      server:
-        webflux:
-          discovery:
-            locator:
-              enabled: true
-              lower-case-service-id: true
-          routes:
-            - id: team-service-teams
-              uri: lb://team-service
-              predicates:
-                - Path=/api/teams/**
-              filters:
-                - name: CircuitBreaker
-                  args:
-                    name: teamServiceCB
-                    fallbackUri: forward:/fallback/team
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        # Team Service - Teams API
+        - id: team-service-teams
+          uri: lb://team-service
+          predicates:
+            - Path=/api/teams/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: teamServiceCB
+                fallbackUri: forward:/fallback/team
 
-            - id: team-service-organizer
-              uri: lb://team-service
-              predicates:
-                - Path=/api/organizer/teams/**
-              filters:
-                - name: CircuitBreaker
-                  args:
-                    name: teamServiceCB
-                    fallbackUri: forward:/fallback/team
-            - id: tournament-service
-              uri: lb://tournament-service
-              predicates:
-                - Path=/tournaments/**
-              filters:
-                - name: CircuitBreaker
-                  args:
-                    name: tournamentServiceCB
-                    fallbackUri: forward:/fallback/tournament
-            - id: tournament-service-teams
-              uri: lb://tournament-service
-              predicates:
-                - Path=/tournament-teams/**
-              filters:
-                - name: CircuitBreaker
-                  args:
-                    name: tournamentTeamsCB
-                    fallbackUri: forward:/fallback/tournament
+        # Team Service - Organizer API
+        - id: team-service-organizer
+          uri: lb://team-service
+          predicates:
+            - Path=/api/organizer/teams/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: teamServiceCB
+                fallbackUri: forward:/fallback/team
 
+        # Tournament Service - General APIs
+        - id: tournament-service
+          uri: lb://tournament-service
+          predicates:
+            - Path=/tournaments/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: tournamentServiceCB
+                fallbackUri: forward:/fallback/tournament
 
+        # Tournament Service - Teams APIs
+        - id: tournament-service-teams
+          uri: lb://tournament-service
+          predicates:
+            - Path=/tournament-teams/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: tournamentTeamsCB
+                fallbackUri: forward:/fallback/tournament
+
+        # Auth Service APIs (userauth-service)
+        - id: auth-service
+          uri: lb://userauth-service
+          predicates:
+            - Path=/auth/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: authServiceCB
+                fallbackUri: forward:/fallback/auth
+
+        - id: userauth-service
+          uri: lb://userauth-service
+          predicates:
+            - Path=/admin/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: authServiceCB
+                fallbackUri: forward:/fallback/auth
 
 eureka:
   client:
@@ -69,13 +93,22 @@ resilience4j:
         permittedNumberOfCallsInHalfOpenState: 3
         slidingWindowType: COUNT_BASED
         slidingWindowSize: 10
+
       tournamentServiceCB:
         failureRateThreshold: 50
         waitDurationInOpenState: 10s
         permittedNumberOfCallsInHalfOpenState: 3
         slidingWindowType: COUNT_BASED
         slidingWindowSize: 10
+
       tournamentTeamsCB:
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 3
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 10
+
+      authServiceCB:
         failureRateThreshold: 50
         waitDurationInOpenState: 10s
         permittedNumberOfCallsInHalfOpenState: 3

@@ -64,9 +64,9 @@ public class User {
  // Getters and setters
 
 	
-//  @PreUpdate
-//  public void setUpdatedAt() {
-//      this.updatedAt = LocalDateTime.now();
-//  }
+  @PreUpdate
+  public void setUpdatedAt() {
+      this.updatedAt = LocalDateTime.now();
+  }
    
 }

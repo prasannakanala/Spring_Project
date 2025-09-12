@@ -190,6 +190,19 @@ public class UserServiceImpl implements UserService {
 		// TODO Auto-generated method stub
 		return res;
 	}
+
+
+	@Override
+	public UserProfileDto getCurrentUser(Authentication authentication) {
+		// TODO Auto-generated method stub
+		if (authentication == null || !authentication.isAuthenticated()) {
+	        throw new AccessDeniedException("User is not authenticated");
+	    }
+		UserPrinciple userPrinciple = (UserPrinciple) authentication.getPrincipal();
+
+		User user = userPrinciple.getUser();
+		return convertToProfileDto(user);
+	}
     
 }
 

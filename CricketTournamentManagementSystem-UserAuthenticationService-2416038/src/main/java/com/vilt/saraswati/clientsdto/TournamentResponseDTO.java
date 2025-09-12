@@ -7,5 +7,7 @@ public record TournamentResponseDTO(
 	    String name,
 	    LocalDate startDate,
 	    LocalDate endDate,
-	    String location
+	    String location,
+	    String organizer,
+	    TournamentStatus status
 	) {}
