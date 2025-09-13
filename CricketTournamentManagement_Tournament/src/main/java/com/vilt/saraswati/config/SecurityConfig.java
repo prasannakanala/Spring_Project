@@ -25,6 +25,10 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
             .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
+            	
+            	//Authentication
+            	.requestMatchers(HttpMethod.POST, "/auth/register").permitAll()
+                .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
                 
                 //Tournaments
                 .requestMatchers(HttpMethod.GET, "/tournaments/**").hasAnyRole("ADMIN", "ORGANISER", "PLAYER")

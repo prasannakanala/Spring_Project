@@ -1,5 +1,6 @@
 package com.vilt.saraswati.exception;
 
+<<<<<<< HEAD
 //<<<<<<< HEAD
 ////<<<<<<< HEAD
 //=======
@@ -8,6 +9,12 @@ package com.vilt.saraswati.exception;
 //
 ////>>>>>>> 4c3515bb54330d7ba7fbcd304c43b74d8f10427c
 ////>>>>>>> fda1772f8b32f0b5c659c6fc4331a210fe6aa313
+=======
+
+import java.util.HashMap;
+import java.util.Map;
+
+>>>>>>> fd5673e42c73cf0d43b9d865a1fa23ae7333c95d
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
@@ -15,6 +22,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
+<<<<<<< HEAD
 //<<<<<<< HEAD
 ////=======
 ////>>>>>>> 5160205db44dfca78e3fb63c072e04fdec9cf780
@@ -27,6 +35,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import java.util.HashMap;
 import java.util.Map;
 
+=======
+>>>>>>> fd5673e42c73cf0d43b9d865a1fa23ae7333c95d
 @ControllerAdvice
 public class GlobalExceptionHandler {
 

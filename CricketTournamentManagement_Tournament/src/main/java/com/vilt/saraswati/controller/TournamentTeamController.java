@@ -1,5 +1,6 @@
 package com.vilt.saraswati.controller;
 
+import java.nio.file.AccessDeniedException;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -29,7 +30,7 @@ public class TournamentTeamController {
 
     // ORGANIZER, ADMIN
     @PostMapping
-    public ResponseEntity<TournamentTeamResponseDTO> addTeamToTournament(@RequestBody @Valid TournamentTeamRequestDTO dto) {
+    public ResponseEntity<TournamentTeamResponseDTO> addTeamToTournament(@RequestBody @Valid TournamentTeamRequestDTO dto) throws AccessDeniedException {
         TournamentTeamResponseDTO response = tournamentTeamService.addTeamToTournament(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
