@@ -36,6 +36,5 @@ public interface TeamService {
 	ResponseEntity<TournamentResponseDTO> getTournamentById(Long id);
 	ResponseEntity<List<TournamentResponseDTO>> getTournamentsByTeam(Long teamId);
 	TeamStatsDto updateTeamStats(Long teamId, TeamStatsDto statsRequest);
-	ResponseEntity<?> registerUser(@Valid UserRegistrationDto user);
-	ResponseEntity<LoginResponseDto> login(LoginDto dto);
+	
 }

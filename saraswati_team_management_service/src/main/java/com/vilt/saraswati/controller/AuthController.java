@@ -7,29 +7,29 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.vilt.saraswati.client.AuthServiceClient;
 import com.vilt.saraswati.dto.LoginDto;
 import com.vilt.saraswati.dto.LoginResponseDto;
 import com.vilt.saraswati.dto.UserRegistrationDto;
-import com.vilt.saraswati.service.TeamService;
-
-import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/auth")
 public class AuthController {
 
+    private final AuthServiceClient userAuthClient;
+
     @Autowired
-    private TeamService teamService;
+    public AuthController(AuthServiceClient userAuthClient) {
+        this.userAuthClient = userAuthClient;
+    }
 
     @PostMapping("/register")
-    public ResponseEntity<?> registerUser(@Valid @RequestBody UserRegistrationDto user) {
-    	System.out.println("[DEBUG] Register endpoint called");
-    	return teamService.registerUser(user);
+    public ResponseEntity<?> register(@RequestBody UserRegistrationDto dto) {
+        return userAuthClient.register(dto);
     }
 
     @PostMapping("/login")
-    public ResponseEntity<LoginResponseDto> login(@RequestBody LoginDto dto){
-        return teamService.login(dto);
+    public ResponseEntity<LoginResponseDto> login(@RequestBody LoginDto dto) {
+        return userAuthClient.login(dto);
     }
 }
-

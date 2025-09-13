@@ -22,15 +22,10 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.JwtParser;
 import io.jsonwebtoken.security.Keys;
 
-/**
- * Utility to validate and parse JWTs issued by your auth-service (HS256).
- * Expects a claim named "role" that contains a list of role strings (e.g. ["ROLE_ADMIN"]).
- */
 @Component
 public class JwtUtil {
 
     private final String secret;
-
     private SecretKey secretKey;
     private JwtParser jwtParser;
 
@@ -46,42 +41,23 @@ public class JwtUtil {
                 .build();
     }
 
-    /**
-     * Validates the token signature and expiration.
-     * @param token raw JWT (without "Bearer " prefix)
-     * @return true if valid (signature ok and not expired), false otherwise
-     */
     public boolean validateToken(String token) {
         try {
             jwtParser.parseClaimsJws(token);
             return true;
         } catch (JwtException | IllegalArgumentException ex) {
-            // token invalid (expired, signature invalid, malformed, etc.)
             return false;
         }
     }
 
-    /**
-     * Parse and return all claims. This will throw JwtException for invalid token.
-     */
     public Claims getAllClaims(String token) {
         return jwtParser.parseClaimsJws(token).getBody();
     }
 
-    /**
-     * Return subject (username).
-     */
     public String getUsername(String token) {
         return getAllClaims(token).getSubject();
     }
 
-    /**
-     * Extract roles from the "role" claim.
-     * Accepts:
-     *  - a List<?> (e.g. ["ROLE_ADMIN"])
-     *  - a single String  (e.g. "ROLE_ADMIN" or "ROLE_ADMIN,ROLE_USER")
-     */
-    @SuppressWarnings("unchecked")
     public List<String> getRoles(String token) {
         Claims claims = getAllClaims(token);
         Object raw = claims.get("role");
@@ -93,7 +69,6 @@ public class JwtUtil {
                     .collect(Collectors.toList());
         }
 
-        // if it's a single string (maybe comma separated)
         String asString = raw.toString();
         if (asString.contains(",")) {
             return Arrays.stream(asString.split(","))
@@ -104,36 +79,31 @@ public class JwtUtil {
         return List.of(asString);
     }
 
-    /**
-     * Build a Spring Authentication from the token. The authorities are created from the
-     * raw strings returned by getRoles(...) (e.g. "ROLE_ADMIN").
-     */
     public Authentication getAuthentication(String token) {
         String username = getUsername(token);
         List<GrantedAuthority> authorities = getRoles(token).stream()
                 .map(SimpleGrantedAuthority::new)
                 .collect(Collectors.toList());
 
-        // principal can be a simple Spring Security User with username + authorities
         User principal = new User(username, "", authorities);
-        return new UsernamePasswordAuthenticationToken(principal, token, authorities);
-    }
-    public Long getOrganizerId(String token) {
+
         Claims claims = getAllClaims(token);
-        Object id = claims.get("organizerId");
-        if (id != null) {
-            return Long.valueOf(id.toString());
+        Object userIdObj = claims.get("userId");  // <-- Extract "userId" (not "organizerId")
+
+        if (userIdObj == null) {
+            throw new IllegalArgumentException("Invalid token: userId (organizerId) is missing");
         }
-        throw new JwtException("Organizer ID missing in token");
+
+        Long organizerId = Long.parseLong(userIdObj.toString());  // Treat userId as organizerId
+
+        Map<String, Object> details = new HashMap<>();
+        details.put("organizerId", organizerId);
+
+        return new UsernamePasswordAuthenticationToken(principal, token, authorities) {{
+            setDetails(details);
+        }};
     }
 
-    public String getOrganizerName(String token) {
-        Claims claims = getAllClaims(token);
-        Object name = claims.get("organizerName");
-        if (name != null) {
-            return name.toString();
-        }
-        throw new JwtException("Organizer name missing in token");
-    }
+
 
 }

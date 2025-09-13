@@ -38,7 +38,7 @@ spring:
         - id: team-service-auth
           uri: lb://team-service
           predicates:
-            - Path=/api/**
+            - Path=/api/auth/**
           filters:
             - name: CircuitBreaker
               args:

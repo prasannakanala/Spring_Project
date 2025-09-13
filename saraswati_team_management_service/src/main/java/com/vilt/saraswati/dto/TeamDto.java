@@ -35,12 +35,8 @@ public class TeamDto {
     private int wins;
     private int losses;
 
-    @NotNull(message = "Organizer ID is required")
+    
     private Long organizerId;
-
-    private String organizerName;   // <-- Add this field
-
-    private Instant createdAt;
 
     @Data
     @NoArgsConstructor

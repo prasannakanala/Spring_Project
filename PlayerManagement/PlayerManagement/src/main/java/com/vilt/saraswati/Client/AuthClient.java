@@ -1,4 +1,4 @@
-package com.vilt.saraswati.Client;
+package com.vilt.saraswati.client;
 
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.ResponseEntity;

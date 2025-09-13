@@ -29,7 +29,7 @@ public class Team {
     private int wins = 0;
     private int losses = 0;
     private Long organizerId;
-    private String organizerName;
+    
 
 
 

@@ -63,17 +63,6 @@ public class TeamServiceImpl implements TeamService {
 		
     }
     
-    @Override
-	public ResponseEntity<?> registerUser(@Valid UserRegistrationDto user) {
-		
-		return authServiceClient.registerUser(user);
-	}
-
-	@Override
-	public ResponseEntity<LoginResponseDto> login(LoginDto dto) {
-		
-		return authServiceClient.login(dto);
-	}
     
     public ResponseEntity<List<TournamentResponseDTO>> getAllTournaments() {
         return tournamentFeignClient.getAllTournaments();
@@ -128,7 +117,6 @@ public class TeamServiceImpl implements TeamService {
     // ---------- Writes ----------
     @Override
     public TeamDto createTeam(TeamDto req) {
-        // Extract organizer info from SecurityContext
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || !(auth instanceof UsernamePasswordAuthenticationToken)) {
             throw new InvalidOperationException("Authentication required");
@@ -144,7 +132,7 @@ public class TeamServiceImpl implements TeamService {
         if (req.getCaptainId() != null) {
             ResponseEntity<PlayerDto> captainResponse = playerClient.getPlayer(req.getCaptainId());
             if (!captainResponse.getStatusCode().is2xxSuccessful() || captainResponse.getBody() == null) {
-                throw new ResourceNotFoundException("Captain with id " + req.getCaptainId() + " not found");
+                throw new ResourceNotFoundException("Captain not found");
             }
             PlayerDto captain = captainResponse.getBody();
             captainName = captain.getName();
@@ -168,12 +156,13 @@ public class TeamServiceImpl implements TeamService {
                 .matchesPlayed(0)
                 .wins(0)
                 .losses(0)
-                .organizerId(organizerId)        // From JWT token
-                .organizerName(organizerName)    // From JWT token
+                .organizerId(organizerId)
+                
                 .build();
 
         return toDto(teamRepo.save(t));
     }
+
 
 
 
@@ -336,7 +325,7 @@ public class TeamServiceImpl implements TeamService {
                 .wins(t.getWins())
                 .losses(t.getLosses())
                 .organizerId((long) t.getOrganizerId())    // Cast int → Long
-                .organizerName(t.getOrganizerName())      // Add organizerName mapping
+                      // Add organizerName mapping
                 .build();
     }
 

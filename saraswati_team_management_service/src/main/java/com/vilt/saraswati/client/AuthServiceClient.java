@@ -15,7 +15,7 @@ import org.springframework.http.ResponseEntity;
 public interface AuthServiceClient {
 
 	@PostMapping("/auth/register")
-    public ResponseEntity<?> registerUser(@Valid @RequestBody UserRegistrationDto user);
+    public ResponseEntity<?> register(@Valid @RequestBody UserRegistrationDto user);
 
 	@PostMapping("/auth/login")
 	public ResponseEntity<LoginResponseDto> login(@RequestBody LoginDto dto);

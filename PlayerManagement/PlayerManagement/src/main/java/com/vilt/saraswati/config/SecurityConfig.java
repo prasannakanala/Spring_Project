@@ -41,7 +41,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/api/players/**").hasAnyRole("ADMIN", "PLAYER")
 
                         // Get players → ADMIN or PLAYER
-                        .requestMatchers(HttpMethod.GET, "/api/players/**").hasAnyRole("ADMIN", "PLAYER")
+                        .requestMatchers(HttpMethod.GET, "/api/players/**").hasAnyRole("ADMIN", "PLAYER","ORGANISER")
 
                         // Delete players → ADMIN only
                         .requestMatchers(HttpMethod.DELETE, "/api/players/**").hasRole("ADMIN")
