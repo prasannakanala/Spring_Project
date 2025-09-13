@@ -118,4 +118,22 @@ public class JwtUtil {
         User principal = new User(username, "", authorities);
         return new UsernamePasswordAuthenticationToken(principal, token, authorities);
     }
+    public Long getOrganizerId(String token) {
+        Claims claims = getAllClaims(token);
+        Object id = claims.get("organizerId");
+        if (id != null) {
+            return Long.valueOf(id.toString());
+        }
+        throw new JwtException("Organizer ID missing in token");
+    }
+
+    public String getOrganizerName(String token) {
+        Claims claims = getAllClaims(token);
+        Object name = claims.get("organizerName");
+        if (name != null) {
+            return name.toString();
+        }
+        throw new JwtException("Organizer name missing in token");
+    }
+
 }

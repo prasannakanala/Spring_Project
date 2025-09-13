@@ -1,9 +1,7 @@
-package com.vilt.saraswati.Repository;
+package com.vilt.saraswati.repository;
 
-import com.vilt.saraswati.Model.PlayerStats;
+import com.vilt.saraswati.model.PlayerStats;
 import org.springframework.data.jpa.repository.JpaRepository;
-
-import java.util.Optional;
 
 public interface PlayerStatsRepository extends JpaRepository<PlayerStats,Long> {
 }

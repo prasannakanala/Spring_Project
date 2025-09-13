@@ -7,5 +7,5 @@ import com.vilt.saraswati.entity.Team;
 import java.util.List;
 
 public interface TeamRepository extends JpaRepository<Team, Long> {
-    List<Team> findByOrganizer_OrganizerId(Long organizerId);
+	List<Team> findByOrganizerId(Long organizerId);
 }

@@ -1,13 +1,11 @@
-package com.vilt.saraswati.Service;
+package com.vilt.saraswati.service;
 
 import com.vilt.saraswati.dto.PlayerDto;
-import com.vilt.saraswati.Exception.PlayerNotFoundException;
+import com.vilt.saraswati.exception.PlayerNotFoundException;
 import com.vilt.saraswati.dto.PlayerMapper;
-import com.vilt.saraswati.Model.Player;
-import com.vilt.saraswati.Model.PlayerStats;
-import com.vilt.saraswati.Model.PreferredPosition;
-import com.vilt.saraswati.Model.Skill_Level;
-import com.vilt.saraswati.Repository.PlayerRepository;
+import com.vilt.saraswati.model.Player;
+import com.vilt.saraswati.model.PlayerStats;
+import com.vilt.saraswati.repository.PlayerRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

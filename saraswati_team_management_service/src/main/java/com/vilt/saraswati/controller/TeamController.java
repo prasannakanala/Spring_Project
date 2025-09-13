@@ -4,10 +4,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import com.vilt.saraswati.dto.LoginDto;
+import com.vilt.saraswati.dto.LoginResponseDto;
 import com.vilt.saraswati.dto.TeamDto;
 import com.vilt.saraswati.dto.TeamStatsDto;
 import com.vilt.saraswati.dto.TournamentResponseDTO;
+import com.vilt.saraswati.dto.UserRegistrationDto;
 import com.vilt.saraswati.service.TeamService;
+
+import jakarta.validation.Valid;
 
 import java.util.List;
 
@@ -17,13 +22,15 @@ public class TeamController {
 
     @Autowired
     private TeamService teamService;
+    
+    
 
-    @GetMapping
+    @GetMapping("/tournaments")
     public ResponseEntity<List<TournamentResponseDTO>> getAllTournaments() {
         return teamService.getAllTournaments();
     }
     
-    @GetMapping("/{id}")
+    @GetMapping("/tournament/{id}")
     public ResponseEntity<TournamentResponseDTO> getTournamentById(@PathVariable Long id) {
         return teamService.getTournamentById(id);
     }

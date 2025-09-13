@@ -1,6 +1,6 @@
-package com.vilt.saraswati.Repository;
+package com.vilt.saraswati.repository;
 
-import com.vilt.saraswati.Model.Player;
+import com.vilt.saraswati.model.Player;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

@@ -1,20 +1,18 @@
-package com.vilt.saraswati.Service;
+package com.vilt.saraswati.service;
 
 import com.vilt.saraswati.dto.PlayerStatsDto;
-import com.vilt.saraswati.Exception.PlayerNotFoundException;
-import com.vilt.saraswati.Exception.StatsNotFoundException;
+import com.vilt.saraswati.exception.PlayerNotFoundException;
+import com.vilt.saraswati.exception.StatsNotFoundException;
 import com.vilt.saraswati.dto.PlayerStatsMapper;
-import com.vilt.saraswati.Model.Player;
-import com.vilt.saraswati.Model.PlayerStats;
-import com.vilt.saraswati.Repository.PlayerRepository;
-import com.vilt.saraswati.Repository.PlayerStatsRepository;
+import com.vilt.saraswati.model.Player;
+import com.vilt.saraswati.model.PlayerStats;
+import com.vilt.saraswati.repository.PlayerRepository;
+import com.vilt.saraswati.repository.PlayerStatsRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-
 @Service
-public class PlayerStatsServiceImpl implements com.vilt.saraswati.Service.PlayerStatsService {
+public class PlayerStatsServiceImpl implements com.vilt.saraswati.service.PlayerStatsService {
 
     @Autowired
     private PlayerRepository playerRepository;

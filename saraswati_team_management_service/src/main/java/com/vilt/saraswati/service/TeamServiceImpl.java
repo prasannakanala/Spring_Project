@@ -2,8 +2,11 @@ package com.vilt.saraswati.service;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.vilt.saraswati.client.AuthServiceClient;
 import com.vilt.saraswati.client.PlayerClient;
 import com.vilt.saraswati.client.TournamentFeignClient;
+import com.vilt.saraswati.dto.LoginDto;
+import com.vilt.saraswati.dto.LoginResponseDto;
 import com.vilt.saraswati.dto.PlayerDto;
 //import com.vilt.saraswati.client.TournamentFeignClient;
 import com.vilt.saraswati.dto.TeamDto;
@@ -12,13 +15,15 @@ import com.vilt.saraswati.dto.TeamDto;
 import com.vilt.saraswati.dto.TeamRequest;
 import com.vilt.saraswati.dto.TeamStatsDto;
 import com.vilt.saraswati.dto.TournamentResponseDTO;
-import com.vilt.saraswati.entity.Organizer;
+import com.vilt.saraswati.dto.UserRegistrationDto;
 import com.vilt.saraswati.entity.Team;
 import com.vilt.saraswati.exception.InvalidOperationException;
 import com.vilt.saraswati.exception.ResourceNotFoundException;
-import com.vilt.saraswati.repository.OrganizerRepository;
+
 //import com.vilt.saraswati.repository.TeamRegistrationRepository;
 import com.vilt.saraswati.repository.TeamRepository;
+
+import jakarta.validation.Valid;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -27,30 +32,48 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.*;
 
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+
+
 @Service
 @Transactional
 public class TeamServiceImpl implements TeamService {
 
     private final TeamRepository teamRepo;
-    private final OrganizerRepository organizerRepo;
-   // private final TeamRegistrationRepository regRepo;
+    
     private final ObjectMapper mapper = new ObjectMapper();
    
     private final TournamentFeignClient tournamentFeignClient;
+    private final AuthServiceClient authServiceClient;
     private final PlayerClient playerClient;
     public TeamServiceImpl(TeamRepository teamRepo,
-                           OrganizerRepository organizerRepo,
+               
                            TournamentFeignClient tournamentFeignClient,
-                           PlayerClient playerClient
+                           PlayerClient playerClient,
+                           AuthServiceClient authServiceClient
                            ) {
         this.teamRepo = teamRepo;
-        this.organizerRepo = organizerRepo;
 		this.tournamentFeignClient = tournamentFeignClient;
+		this.authServiceClient = authServiceClient;
 		this.playerClient = playerClient;
        
 		
 		
     }
+    
+    @Override
+	public ResponseEntity<?> registerUser(@Valid UserRegistrationDto user) {
+		
+		return authServiceClient.registerUser(user);
+	}
+
+	@Override
+	public ResponseEntity<LoginResponseDto> login(LoginDto dto) {
+		
+		return authServiceClient.login(dto);
+	}
     
     public ResponseEntity<List<TournamentResponseDTO>> getAllTournaments() {
         return tournamentFeignClient.getAllTournaments();
@@ -105,24 +128,27 @@ public class TeamServiceImpl implements TeamService {
     // ---------- Writes ----------
     @Override
     public TeamDto createTeam(TeamDto req) {
-        Organizer organizer = organizerRepo.findById(req.getOrganizerId())
-                .orElseThrow(() -> new ResourceNotFoundException("Organizer not found: " + req.getOrganizerId()));
+        // Extract organizer info from SecurityContext
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !(auth instanceof UsernamePasswordAuthenticationToken)) {
+            throw new InvalidOperationException("Authentication required");
+        }
+
+        Map<String, Object> details = (Map<String, Object>) auth.getDetails();
+        Long organizerId = (Long) details.get("organizerId");
+        String organizerName = (String) details.get("organizerName");
 
         String captainName = null;
-
         List<TeamDto.PlayerLite> playersList = req.getPlayers() != null ? new ArrayList<>(req.getPlayers()) : new ArrayList<>();
 
-        // Validate captain exists and fetch captain name
         if (req.getCaptainId() != null) {
             ResponseEntity<PlayerDto> captainResponse = playerClient.getPlayer(req.getCaptainId());
             if (!captainResponse.getStatusCode().is2xxSuccessful() || captainResponse.getBody() == null) {
                 throw new ResourceNotFoundException("Captain with id " + req.getCaptainId() + " not found");
             }
-
             PlayerDto captain = captainResponse.getBody();
-            captainName = captain.getName();  // Set captain name from PlayerDto
+            captainName = captain.getName();
 
-            // Ensure captain is in the players list
             boolean captainAlreadyInPlayers = playersList.stream()
                     .anyMatch(p -> p.getPlayerId().equals(req.getCaptainId()));
 
@@ -137,16 +163,18 @@ public class TeamServiceImpl implements TeamService {
                 .name(req.getName())
                 .logo(req.getLogo())
                 .captainId(req.getCaptainId())
-                .captainName(captainName)  // Set actual captain name
+                .captainName(captainName)
                 .players(playersJson)
-                .organizer(organizer)
                 .matchesPlayed(0)
                 .wins(0)
                 .losses(0)
+                .organizerId(organizerId)        // From JWT token
+                .organizerName(organizerName)    // From JWT token
                 .build();
 
         return toDto(teamRepo.save(t));
     }
+
 
 
 
@@ -307,10 +335,13 @@ public class TeamServiceImpl implements TeamService {
                 .matchesPlayed(t.getMatchesPlayed())
                 .wins(t.getWins())
                 .losses(t.getLosses())
-                .organizerId(t.getOrganizer() != null ? t.getOrganizer().getOrganizerId() : null)
-                .createdAt(t.getCreatedAt())
+                .organizerId((long) t.getOrganizerId())    // Cast int → Long
+                .organizerName(t.getOrganizerName())      // Add organizerName mapping
                 .build();
     }
+
+
+	
 
 	
 

@@ -1,7 +1,5 @@
 package com.vilt.saraswati.dto;
 
-import com.vilt.saraswati.Model.PreferredPosition;
-import com.vilt.saraswati.Model.Skill_Level;
 import jakarta.validation.constraints.*;
 import lombok.*;
 

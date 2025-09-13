@@ -1,6 +1,8 @@
 package com.vilt.saraswati.config;
 
 import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -15,12 +17,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import com.vilt.saraswati.util.JwtUtil;
 
-import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 
-/**
- * Filter to check Authorization header, validate JWT and set Authentication.
- */
 @Component
 public class JwtAuthFilter extends OncePerRequestFilter {
 
@@ -36,6 +34,14 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             HttpServletResponse response,
             FilterChain filterChain) throws ServletException, IOException {
 
+        String path = request.getRequestURI();  // <-- Changed from getServletPath()
+
+        // Skip JWT validation for login and register endpoints
+        if (path.contains("/auth/register") || path.contains("/auth/login")) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         String header = request.getHeader("Authorization");
 
         if (header != null && header.startsWith("Bearer ")) {
@@ -44,9 +50,20 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             try {
                 if (jwtUtil.validateToken(token)) {
                     Authentication authentication = jwtUtil.getAuthentication(token);
+
+                    // Add optional organizer claims if present
+                    Map<String, Object> details = new HashMap<>();
+                    try {
+                        details.put("organizerId", jwtUtil.getOrganizerId(token));
+                        details.put("organizerName", jwtUtil.getOrganizerName(token));
+                    } catch (JwtException ignored) {
+                        // Optional: ignore missing organizer info
+                    }
+
+                    ((UsernamePasswordAuthenticationToken) authentication).setDetails(details);
                     SecurityContextHolder.getContext().setAuthentication(authentication);
                 } else {
-                    throw new JwtException("Token is not valid");
+                    throw new JwtException("Token is invalid or expired");
                 }
             } catch (JwtException ex) {
                 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
@@ -55,58 +72,18 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                     "{\"error\": \"Unauthorized\", \"message\": \"%s\"}", ex.getMessage()
                 );
                 response.getWriter().write(body);
-                return;  // Stop further filter chain processing
+                return;
             }
+        } else {
+            // No Authorization header at all -> reject for protected endpoints
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            response.setContentType("application/json");
+            response.getWriter().write(
+                "{\"error\": \"Unauthorized\", \"message\": \"Token missing or invalid.\"}"
+            );
+            return;
         }
 
         filterChain.doFilter(request, response);
     }
-    
-//    @Override
-//    protected void doFilterInternal(
-//            HttpServletRequest request,
-//            HttpServletResponse response,
-//            FilterChain filterChain) throws ServletException, IOException {
-//
-//        String header = request.getHeader("Authorization");
-//
-//        if (header != null && header.startsWith("Bearer ")) {
-//            String token = header.substring(7);
-//
-//            try {
-//                if (jwtUtil.validateToken(token)) {
-//                    Authentication authentication = jwtUtil.getAuthentication(token);
-//                    // Extract Organizer ID from claims
-//                    Claims claims = jwtUtil.getAllClaims(token);
-//                    Long organizerId = Long.parseLong(claims.get("organizerId").toString());
-//
-//                    // Store in Security Context with custom details
-//                    CustomUserDetails principal = new CustomUserDetails(
-//                            authentication.getName(),
-//                            authentication.getAuthorities(),
-//                            organizerId
-//                    );
-//
-//                    Authentication auth = new UsernamePasswordAuthenticationToken(
-//                            principal, token, authentication.getAuthorities());
-//
-//                    SecurityContextHolder.getContext().setAuthentication(auth);
-//                } else {
-//                    throw new JwtException("Token is not valid");
-//                }
-//            } catch (JwtException ex) {
-//                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-//                response.setContentType("application/json");
-//                String body = String.format(
-//                    "{\"error\": \"Unauthorized\", \"message\": \"%s\"}", ex.getMessage()
-//                );
-//                response.getWriter().write(body);
-//                return;
-//            }
-//        }
-//
-//        filterChain.doFilter(request, response);
-//    }
-
-
 }

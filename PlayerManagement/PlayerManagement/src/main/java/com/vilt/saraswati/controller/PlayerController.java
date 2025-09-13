@@ -1,9 +1,7 @@
 package com.vilt.saraswati.controller;
 
 import com.vilt.saraswati.dto.PlayerDto;
-import com.vilt.saraswati.Model.PreferredPosition;
-import com.vilt.saraswati.Model.Skill_Level;
-import com.vilt.saraswati.Service.PlayerServiceImpl;
+import com.vilt.saraswati.service.PlayerServiceImpl;
 import com.vilt.saraswati.dto.UpdateEmailDto;
 import com.vilt.saraswati.dto.UpdateNameDto;
 import jakarta.validation.Valid;

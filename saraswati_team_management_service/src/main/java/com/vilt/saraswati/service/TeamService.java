@@ -4,12 +4,17 @@ import java.util.List;
 
 import org.springframework.http.ResponseEntity;
 
+import com.vilt.saraswati.dto.LoginDto;
+import com.vilt.saraswati.dto.LoginResponseDto;
 import com.vilt.saraswati.dto.TeamDto;
 //import com.vilt.saraswati.dto.TeamRegistrationDto;
 //import com.vilt.saraswati.dto.TeamRegistrationRequest;
 import com.vilt.saraswati.dto.TeamRequest;
 import com.vilt.saraswati.dto.TeamStatsDto;
 import com.vilt.saraswati.dto.TournamentResponseDTO;
+import com.vilt.saraswati.dto.UserRegistrationDto;
+
+import jakarta.validation.Valid;
 
 
 
@@ -31,4 +36,6 @@ public interface TeamService {
 	ResponseEntity<TournamentResponseDTO> getTournamentById(Long id);
 	ResponseEntity<List<TournamentResponseDTO>> getTournamentsByTeam(Long teamId);
 	TeamStatsDto updateTeamStats(Long teamId, TeamStatsDto statsRequest);
+	ResponseEntity<?> registerUser(@Valid UserRegistrationDto user);
+	ResponseEntity<LoginResponseDto> login(LoginDto dto);
 }

@@ -1,4 +1,4 @@
-package com.vilt.saraswati.Model;
+package com.vilt.saraswati.model;
 
 import jakarta.persistence.*;
 import lombok.*;

@@ -1,4 +1,4 @@
-package com.vilt.saraswati.Exception;
+package com.vilt.saraswati.exception;
 
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;

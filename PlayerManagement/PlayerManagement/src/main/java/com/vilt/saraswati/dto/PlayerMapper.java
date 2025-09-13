@@ -1,7 +1,6 @@
 package com.vilt.saraswati.dto;
 
-import com.vilt.saraswati.dto.PlayerDto;
-import com.vilt.saraswati.Model.Player;
+import com.vilt.saraswati.model.Player;
 
 public class PlayerMapper {
 

@@ -1,14 +1,12 @@
 package com.vilt.saraswati.controller;
 
 import com.vilt.saraswati.dto.PlayerStatsDto;
-import com.vilt.saraswati.Model.Player;
-import com.vilt.saraswati.Service.PlayerStatsServiceImpl;
+import com.vilt.saraswati.model.Player;
+import com.vilt.saraswati.service.PlayerStatsServiceImpl;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/playerStats")

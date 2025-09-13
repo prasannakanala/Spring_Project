@@ -28,15 +28,10 @@ public class Team {
     private int matchesPlayed = 0;
     private int wins = 0;
     private int losses = 0;
+    private Long organizerId;
+    private String organizerName;
 
-    // FK to organizer
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "organizer_id")
-    private Organizer organizer;
 
-    @Column(name = "created_at", nullable = false, updatable = false,
-            insertable = false, columnDefinition = "datetime(6) default current_timestamp(6)")
-    private Instant createdAt;
 
     
 }

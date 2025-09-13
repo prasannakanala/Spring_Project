@@ -34,6 +34,17 @@ spring:
                 name: teamServiceCB
                 fallbackUri: forward:/fallback/team
 
+        # Team Service - Auth APIs (Your new AuthController)
+        - id: team-service-auth
+          uri: lb://team-service
+          predicates:
+            - Path=/api/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: teamServiceCB
+                fallbackUri: forward:/fallback/team
+
         # Tournament Service - General APIs
         - id: tournament-service
           uri: lb://tournament-service
@@ -56,7 +67,7 @@ spring:
                 name: tournamentTeamsCB
                 fallbackUri: forward:/fallback/tournament
 
-        # Auth Service APIs (userauth-service)
+        # Auth Service APIs (external userauth-service)
         - id: auth-service
           uri: lb://userauth-service
           predicates:

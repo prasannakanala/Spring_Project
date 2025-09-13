@@ -1,6 +1,6 @@
 package com.vilt.saraswati.dto;
 
-import com.vilt.saraswati.Model.PlayerStats;
+import com.vilt.saraswati.model.PlayerStats;
 
 public class PlayerStatsMapper {
 
